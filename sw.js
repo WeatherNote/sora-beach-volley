@@ -1,5 +1,5 @@
 // つながる時は最新版、つながらない時は保存ずみの版を使う
-const CACHE = 'sora-volley-eda21d0b';
+const CACHE = 'sora-volley-050a0d62';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sora-volley-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

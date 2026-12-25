@@ -1113,6 +1113,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 
 // ---- 入力 ----
 const held = {}, pressed = {};
+const moveTouch = new Map(); // 左右ボタンに触れている指（指をすべらせても切り替わる）
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', Space: 'jump', KeyA: 'left', KeyD: 'right', KeyS: 'down', KeyW: 'jump',
   KeyZ: 'hit', KeyJ: 'hit', KeyX: 'sub', KeyK: 'sub', KeyC: 'special', KeyL: 'special' };
 addEventListener('keydown', e => {
@@ -1124,7 +1125,7 @@ addEventListener('keydown', e => {
 });
 ui.addEventListener('keydown', e => { if (e.target.id === 'teamName' && e.key === 'Enter' && !e.isComposing) e.target.blur(); });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held[k] = false; });
-function clearInput() { for (const k in held) held[k] = false; for (const k in pressed) pressed[k] = false; document.querySelectorAll('#pad .on').forEach(b => b.classList.remove('on')); }
+function clearInput() { moveTouch.clear(); for (const k in held) held[k] = false; for (const k in pressed) pressed[k] = false; document.querySelectorAll('#pad .on').forEach(b => b.classList.remove('on')); }
 addEventListener('blur', clearInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); if (mode === 'match' && !paused) togglePause(); Sound.music(false); } else Sound.music(true); });
 addEventListener('pointerdown', e => {
@@ -1135,8 +1136,6 @@ addEventListener('touchend', () => Sound.unlock(), true); // iOS は指を離し
 addEventListener('contextmenu', e => { if (touchMode) e.preventDefault(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
-// 左右ボタンは指をすべらせても切り替わる
-const moveTouch = new Map();
 function updateMove() {
   const v = [...moveTouch.values()];
   for (const k of ['left', 'right']) { held[k] = v.includes(k); document.querySelector(`#pad [data-k=${k}]`).classList.toggle('on', held[k]); }
@@ -1155,6 +1154,16 @@ document.querySelectorAll('#pad button').forEach(b => {
   const up = e => { if (mv) { moveTouch.delete(e.pointerId); updateMove(); } else { held[k] = false; b.classList.remove('on'); } };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
 });
+// 離した合図（pointerup）が届かないことがあるので、実際に触れている指の数に合わせて古い記録を消す
+function syncTouches(e) {
+  const n = [...e.touches].filter(t => t.target.closest && t.target.closest('#pad .mv')).length;
+  if (moveTouch.size <= n) return;
+  for (const id of [...moveTouch.keys()].slice(0, moveTouch.size - n)) moveTouch.delete(id);
+  updateMove();
+}
+for (const t of ['touchstart', 'touchend', 'touchcancel']) addEventListener(t, syncTouches, { capture: true, passive: true });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (moveTouch.delete(e.pointerId)) updateMove(); }, true);
+addEventListener('pagehide', clearInput);
 function showPad() { $('pad').hidden = !(touchMode && mode === 'match' && !paused); $('pauseBtn').hidden = !(mode === 'match' && !paused); }
 $('portraitOk').onclick = () => { $('rotate').remove(); };
 $('pauseBtn').onclick = () => togglePause();
@@ -1312,7 +1321,7 @@ function finish(winner) {
     screen(`<div class="panel"><h3>${head}</h3>${portrait(save.team.join(), `data-pose="${won ? 'win' : 'lose'}" style="width:18em;height:8em;margin:0 auto"`)}
       <p><b style="font-size:1.6em">${a} − ${b}</b></p><p>スパイク${st.spikes}本・ブロック${st.blocks}本・最長ラリー${st.longest}回</p><p>${msg}${first ? '特訓が2回できます。' : ''}</p>
       <div class="row">${won ? '<button class="btn main" data-act="next">トーナメント表へ</button>' : '<button class="btn" data-act="quit">トーナメント表へ</button><button class="btn main" data-act="retry">もう一度</button>'}</div></div>`, 'dim');
-    $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
+    clearInput(); $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
   }, 500);
 }
 function showResult(won, head, lines, buttons) {
@@ -1320,7 +1329,7 @@ function showResult(won, head, lines, buttons) {
     if (mode !== 'match') return;
     screen(`<div class="panel"><h3>${head}</h3>${portrait(save.team.join(), `data-pose="${won ? 'win' : 'lose'}" style="width:18em;height:7em;margin:0 auto"`)}
       <p><b style="font-size:1.5em">${match.score.join(' − ')}</b></p>${lines.map(l => `<p>${l}</p>`).join('')}<div class="row">${buttons}</div></div>`, 'dim');
-    $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
+    clearInput(); $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
   }, 500);
 }
 function finishUra(winner) {
