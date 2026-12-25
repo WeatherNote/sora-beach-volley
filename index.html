@@ -86,6 +86,13 @@ input[type=text] { font:inherit; font-size:max(1em,16px); font-weight:700; borde
 .train button { display:flex; justify-content:space-between; }
 .keys { display:grid; grid-template-columns:auto 1fr; gap:.25em 1.2em; text-align:left; margin:.6em 0; } .keys b { white-space:nowrap; }
 
+.btn.ura { background:#3a2f63; color:#fff; } .foot .ura { margin-left:auto; } .foot .ura + .main { margin-left:0; }
+.ladder.eight { grid-template-columns:repeat(8,minmax(0,1fr)); margin:.8em 0; } .ladder.eight button { min-height:5em; }
+.stars i, .goal i, .big i { font-style:normal; color:#1d2b4f40; } .stars .on, .goal.on i, .big .on { color:var(--sun); -webkit-text-stroke:.1em var(--ink); paint-order:stroke; }
+.big { font-size:2em; line-height:1.1; letter-spacing:.15em; }
+.vs.two { grid-template-columns:1fr 1.5fr; } .vs .info { gap:.15em; line-height:1.45; } .goal i { margin-right:.4em; font-size:1.2em; }
+.cards.many { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(0,1fr); gap:.45em; } .many .card { padding-inline:.5em; } .many .card canvas { margin-inline:-.5em; width:calc(100% + 1em); } .many .card em { font-size:.74em; } .many .st { font-size:.78em; grid-template-columns:5.2em 1fr; }
+
 /* タッチ操作 */
 #pad button { position:fixed; z-index:5; border:3px solid #fff; background:#1d2b4f88; color:#fff; font-weight:800; border-radius:50%; padding:0; line-height:1.2; touch-action:none; }
 #pad button.on { background:#fff; color:var(--ink); }
@@ -153,10 +160,13 @@ const CHARS = {
             stats: { power: 5, jump: 4, speed: 4, tech: 4, block: 4 },
             trait: 'すべてが一級品', special: '深海クラッシュ', sdesc: '重く沈む王者の一撃' },
 };
+CHARS.kage = { name: '裏そら', kind: 'なぞの影', type: '影の王者', color: '#5a4a8a', boss: true,
+  stats: { power: 4, jump: 4, speed: 5, tech: 5, block: 3 },
+  trait: 'そらにそっくりな、月夜の影', special: '月かげスパイク', sdesc: 'ゆれながら消えたり現れたりする' };
 const PLAYABLE = ['nagi', 'gonzo', 'fuwari', 'pyun', 'noppo'];
 const STAT_LABEL = { power: 'パワー', jump: 'ジャンプ', speed: 'スピード', tech: 'テクニック', block: 'ブロック' };
 const BOOST_KEYS = ['power', 'jump', 'speed', 'tech'];
-const BOOST_MAX = 6;
+const BOOST_MAX = 6, BOOST_MAX_URA = 10;
 
 // adj: 相手の能力の増減（tools/balance.js の自動対戦で調整）
 // tint: 相手キャラの色ちがい（色相の回転角）
@@ -181,14 +191,53 @@ function aiForStage(i) {
   const L = i / (STAGES.length - 1);
   return { react: 0.46 - 0.26 * L, noise: 84 - 58 * L, skill: 0.05 + 0.65 * L, block: 0.05 + 0.3 * L, statAdd: STAGES[i].adj, special: i >= 3 };
 }
+// ---- 裏大会（全国制覇すると開く） ----
+const RULES = {
+  wind:  { name: '強風',       desc: 'サーブごとに風向きが変わり、ボールが流される', wind: 100 },
+  moon:  { name: '月面',       desc: '重力が弱く、ボールも選手もふわふわ', grav: 0.62, pgrav: 0.62 },
+  big:   { name: '巨大ボール', desc: 'ボールが約2倍の大きさ', ball: 27 },
+  dark:  { name: '暗闇',       desc: '見えるのはボールと味方のまわりだけ', dark: true },
+  net:   { name: '高いネット', desc: 'ネットがぐんと高い。高い打点で打とう', net: 262 },
+  fast:  { name: '倍速',       desc: '試合のスピードが1.3倍', speed: 1.3 },
+  fever: { name: '必殺まつり', desc: '必殺ゲージが4倍の早さでたまる', gauge: 4 },
+  chaos: { name: '百鬼夜行',   desc: '3点入るごとに、ちがうルールへ変わる' },
+};
+// goal: 3つめの★の条件（試合の記録 stats の項目と必要数）
+const URA = [
+  { round: '1回戦',   team: '裏・潮風高校', members: ['fuwari', 'nagi'],  tint: 200, bg: 'arena',       to: 7,  adj: 0.5, rule: 'wind',  goal: ['aces', 1, 'サービスエースを1本決める'] },
+  { round: '2回戦',   team: '月うさぎ学園', members: ['pyun', 'fuwari'],  tint: 60,  bg: 'arenaNight',  to: 7,  adj: 0.6, rule: 'moon',  goal: ['blocks', 2, '自分たちのブロックを2本決める'] },
+  { round: '3回戦',   team: '大玉商業',     members: ['gonzo', 'gonzo'],  tint: 270, bg: 'arena',       to: 7,  adj: 0.7, rule: 'big',   goal: ['nice', 3, 'ナイスレシーブを3回出す'] },
+  { round: '4回戦',   team: '真夜中高校',   members: ['fuwari', 'noppo'], tint: 240, bg: 'night',       to: 7,  adj: 0.8, rule: 'dark',  goal: ['longest', 20, '20回以上のラリーをする'] },
+  { round: '5回戦',   team: '摩天楼工業',   members: ['noppo', 'noppo'],  tint: 120, bg: 'arenaSunset', to: 7,  adj: 0.9, rule: 'net',   goal: ['feintPts', 2, 'フェイントで2点とる'] },
+  { round: '準々決勝', team: '超特急学院',   members: ['pyun', 'pyun'],    tint: 180, bg: 'arenaSunset', to: 7,  adj: 1.0, rule: 'fast',  goal: ['spikePts', 4, '自分のスパイクで4点とる'] },
+  { round: '準決勝',   team: '花火高校',     members: ['orca', 'gonzo'],   tint: 330, bg: 'arenaNight',  to: 7,  adj: 1.1, rule: 'fever', goal: ['specialPts', 3, '必殺技で3点とる'] },
+  { round: '決勝',     team: '真・にこを',   members: ['kage', 'orca'],    tint: 0,   bg: 'arenaNight',  to: 15, adj: 1.2, rule: 'chaos', goal: ['specialPts', 4, '必殺技で4点とる'] },
+];
+const ORCA_STARS = 10; // キングが仲間になる★の数
+const RANKS = [[24, 'ビーチの神'], [18, '裏番長'], [12, 'なぎさの鬼'], [6, '浜の実力者'], [0, '裏の新入り']];
+function aiForUra(i) {
+  const L = i / (URA.length - 1);
+  return { react: 0.19 - 0.05 * L, noise: 25 - 9 * L, skill: 0.72 + 0.16 * L, block: 0.35 + 0.08 * L, statAdd: URA[i].adj, special: true };
+}
+// 無限勝ち抜き: n 人目の相手（0 から）
+function endlessStage(n) {
+  const pool = n >= 8 ? [...PLAYABLE, 'orca', 'kage'] : PLAYABLE, any = a => a[Math.floor(Math.random() * a.length)];
+  return { round: `${n + 1}校目`, team: any(['さすらい', '嵐の', '幻の', '流れ星', '伝説の', '荒波']) + any(['高校', '学園', '工業', '商業']), members: [any(pool), any(pool)],
+    tint: 30 + Math.floor(Math.random() * 11) * 30, bg: any(Object.keys(THEMES)), to: 3, rule: n % 3 === 2 ? any(['wind', 'moon', 'big', 'dark', 'net', 'fast', 'fever']) : null };
+}
+function aiForEndless(n) {
+  const L = Math.min(1, n / 18);
+  return { react: 0.32 - 0.2 * L, noise: 45 - 33 * L, skill: 0.3 + 0.62 * L, block: 0.15 + 0.3 * L, statAdd: Math.min(4, -0.5 + 0.13 * n), special: true };
+}
 const PARTNER_AI = { react: 0.16, noise: 14, skill: 0.6, block: 0.35, statAdd: 0, special: false };
 
-if (typeof module !== 'undefined') module.exports = { CHARS, PLAYABLE, STAGES, aiForStage, PARTNER_AI, BOOST_KEYS };
+if (typeof module !== 'undefined') module.exports = { CHARS, PLAYABLE, STAGES, aiForStage, PARTNER_AI, BOOST_KEYS, RULES, URA, aiForUra, aiForEndless };
 </script>
 <script>
 // 試合エンジン。描画や入力機器には依存しません（Node でも動きます）。
-const W = 960, GROUND = 450, NET = 480, NET_TOP = 288, COURT_L = 70, COURT_R = 890;
-const GRAV = 1000, PGRAV = 1500, BALL_R = 15;
+const W = 960, GROUND = 450, NET = 480, COURT_L = 70, COURT_R = 890;
+// 裏大会の特別ルールで変わる値（Match.setRule が試合ごとに設定する）
+let NET_TOP = 288, GRAV = 1000, PGRAV = 1500, BALL_R = 15, WIND = 0;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -205,13 +254,16 @@ class Player {
     this.s = s;
     this.speed = 180 + 36 * s.speed;
     this.jumpH = 86 + 9 * s.jump;
-    this.jumpV = Math.sqrt(2 * PGRAV * this.jumpH);
     this.spikeV = 520 + 95 * s.power;
     this.tech = clamp(s.tech / 6.5, 0.05, 1);
     this.reach = 36 + 0.8 * s.tech;
     this.blockReach = 26 + 2.6 * s.block;
-    this.spin = GRAV * (1 + 0.16 * s.power); // 強打はドライブ回転で鋭く落ちる
+    this.tune();
     this.reset(0);
+  }
+  tune() { // 重力に合わせる
+    this.jumpV = Math.sqrt(2 * PGRAV * this.jumpH);
+    this.spin = GRAV * (1 + 0.16 * this.s.power); // 強打はドライブ回転で鋭く落ちる
   }
   reset(x) {
     this.x = x; this.y = GROUND; this.vx = 0; this.vy = 0; this.ground = true;
@@ -227,6 +279,8 @@ class Match {
   constructor(opt) {
     this.opt = opt;
     const p = PARTNER_AI_REF();
+    this.players = [];
+    this.setRule(opt.rule === 'chaos' ? null : opt.rule);
     this.players = [
       new Player(0, 0, opt.mine[0], 0, opt.boosts, opt.auto || p, !opt.auto),
       new Player(0, 1, opt.mine[1], 0, opt.boosts, p, false),
@@ -240,19 +294,34 @@ class Match {
     this.serveIdx = [0, 0];
     this.time = 0;
     this.events = [];
-    this.stats = { spikes: 0, blocks: 0, aces: 0, longest: 0 };
+    this.stats = { spikes: 0, blocks: 0, aces: 0, longest: 0, nice: 0, spikePts: 0, feintPts: 0, specialPts: 0 };
     this.ball = { x: 0, y: 0, vx: 0, vy: 0, id: 0, team: 0, touches: 0, last: null, g: GRAV, kind: '', special: null, t: 0, power: 0 };
     this.startServe(0);
   }
+  setRule(id) {
+    const r = (id && RULES_REF()[id]) || {};
+    this.rule = id || null; this.ruleInfo = r;
+    GRAV = 1000 * (r.grav || 1); PGRAV = 1500 * (r.pgrav || 1); BALL_R = r.ball || 15; NET_TOP = r.net || 288; WIND = 0;
+    this.speed = r.speed || 1;
+    for (const p of this.players) p.tune();
+  }
+  get wind() { return WIND; }
   emit(t, d) { this.events.push(Object.assign({ t }, d)); }
   team(t) { return this.players.filter(p => p.team === t); }
   addGauge(t, n) {
     const before = this.gauge[t];
-    this.gauge[t] = clamp(before + n * this.gaugeRate[t], 0, 100);
+    this.gauge[t] = clamp(before + n * this.gaugeRate[t] * (this.ruleInfo.gauge || 1), 0, 100);
     if (before < 100 && this.gauge[t] >= 100) this.emit('gauge', { team: t });
   }
 
   startServe(team) {
+    if (this.opt.rule === 'chaos' && (this.score[0] + this.score[1]) % 3 === 0) {
+      const ids = ['wind', 'moon', 'big', 'dark', 'net', 'fast', 'fever'].filter(r => r !== this.rule);
+      this.setRule(ids[Math.floor(Math.random() * ids.length)]); this.emit('rule', { rule: this.rule });
+    }
+    const wm = this.ruleInfo.wind || 0;
+    WIND = wm ? (Math.random() < 0.5 ? -1 : 1) * rand(0.45, 1) * wm : 0;
+    this.attack = null;
     this.state = 'serve'; this.serveTeam = team; this.stateT = 0; this.rally = 0;
     for (const p of this.players) p.reset(NET - p.dir * (p.idx ? 160 : 300));
     const s = this.server = this.team(team)[this.serveIdx[team]];
@@ -283,7 +352,7 @@ class Match {
     b.g = GRAV;
     b.vy = -Math.sqrt(2 * GRAV * (b.y - top));
     const T = -b.vy / GRAV + Math.sqrt(2 * Math.max(1, ty - top) / GRAV);
-    b.vx = (tx - b.x) / T;
+    b.vx = (tx - b.x) / T - 0.5 * WIND * T * 0.6; // 風は6割ほど読んで打つ
   }
   shoot(p, tx, v, margin = 6, g = GRAV) {
     // ネットを越える範囲で、できるだけ速い弾道をえらぶ
@@ -361,6 +430,7 @@ class Match {
     const b = this.ball, d = p.dir;
     const height = clamp((GROUND - b.y - 140) / 90, 0, 1.3);
     this.touch(p);
+    this.attack = { p, kind: feint ? 'feint' : special ? 'special' : 'spike' };
     b.special = null; b.power = 0;
     p.setPose('spike', 0.32); p.swing = 0; p.cool = 0.3;
     if (feint) {
@@ -376,7 +446,7 @@ class Match {
     if (special) {
       this.gauge[p.team] = 0;
       b.special = p.id;
-      v *= { nagi: 1.25, gonzo: 1.55, fuwari: 1.1, pyun: 1.25, noppo: 1.35, orca: 1.45 }[p.id];
+      v *= { nagi: 1.25, gonzo: 1.55, fuwari: 1.1, pyun: 1.25, noppo: 1.35, orca: 1.45, kage: 1.4 }[p.id];
       if (p.id === 'noppo') { depth = 120; b.y -= 26; }
       this.emit('special', { p, x: b.x, y: b.y });
     }
@@ -409,7 +479,7 @@ class Match {
       const wild = gauss() * (14 + 330 * diff);
       this.lob(clamp(NET - d * 115 + wild, 10, W - 10), 120 + diff * rand(40, 210));
       this.addGauge(p.team, hard ? 16 : 8);
-      if (timed && p.human && hard) { this.emit('say', { text: 'ナイスレシーブ！', p }); this.addGauge(p.team, 8); }
+      if (timed && p.human && hard) { this.stats.nice++; this.emit('say', { text: 'ナイスレシーブ！', p }); this.addGauge(p.team, 8); }
     } else if (n === 1) {
       this.lob(NET - d * 72 + gauss() * (8 + 34 * (1 - p.tech)), 84);
       this.addGauge(p.team, 6);
@@ -445,7 +515,7 @@ class Match {
 
   moveBall(b, dt) {
     const px = b.x;
-    b.t += dt;
+    b.t += dt; b.vx += WIND * dt;
     b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.special === 'fuwari' && Math.abs(b.x - NET) > 95 && (b.x > NET) === (b.vx > 0) && !b.dropped) {
       b.dropped = true; b.vx *= 0.12; b.vy = 120;
@@ -495,28 +565,28 @@ class Match {
   }
 
   contacts() {
-    const b = this.ball;
+    const b = this.ball, ex = (BALL_R - 15) * 0.8;
     for (const p of this.players) {
       if (p.stun > 0 && p.dive <= 0) continue;
       const foe = b.team !== p.team;
       if (!p.ground && foe && p.cool <= 0 && (b.kind === 'spike' || b.kind === 'feint') && b.y < NET_TOP + 14 &&
           Math.abs(p.x - NET) < 78 && Math.abs(b.x - NET) < 60 &&
-          dist(p.x + p.dir * 14, clamp(b.y, p.y - 92, p.y - 45), b.x, b.y) < p.blockReach + (b.kind === 'feint' ? -12 : 0)) { this.block(p); return; }
+          dist(p.x + p.dir * 14, clamp(b.y, p.y - 92, p.y - 45), b.x, b.y) < p.blockReach + ex + (b.kind === 'feint' ? -12 : 0)) { this.block(p); return; }
       if ((b.x < NET ? 0 : 1) !== p.team) continue;
       if (!foe && (b.touches >= 3 || b.last === p)) continue;
       if (!p.ground) {
-        if (p.swing > 0 && b.vy > -260 && dist(p.x + p.dir * 8, p.y - 80, b.x, b.y) < p.reach + 12) {
+        if (p.swing > 0 && b.vy > -260 && dist(p.x + p.dir * 8, p.y - 80, b.x, b.y) < p.reach + 12 + ex) {
           this.spike(p, p.aim || 0, p.swingKind === 'feint', p.swingKind === 'special' && this.gauge[p.team] >= 100);
           return;
         }
         continue;
       }
       if (p.dive > 0) {
-        if (dist(p.x + p.diveDir * 24, GROUND - 26, b.x, b.y) < 50) { this.receive(p, false); return; }
+        if (dist(p.x + p.diveDir * 24, GROUND - 26, b.x, b.y) < 50 + ex) { this.receive(p, false); return; }
         continue;
       }
       if (!foe && (b.vy < 0 || b.y < GROUND - 118)) continue;
-      const r = p.swing > 0 ? p.reach + 20 : p.reach;
+      const r = (p.swing > 0 ? p.reach + 20 : p.reach) + ex;
       if (dist(p.x, GROUND - 52, b.x, b.y) < r) { this.receive(p, p.swing > 0); return; }
     }
   }
@@ -528,6 +598,8 @@ class Match {
     this.score[w]++;
     this.addGauge(1 - w, 10);
     if (this.rally === 0 && w === 0 && inn) this.stats.aces++;
+    const at = this.attack;
+    if (w === 0 && at && at.p.team === 0 && at.p === this.players[0]) this.stats[at.kind + 'Pts']++;
     if (w !== this.serveTeam) this.serveIdx[w] ^= 1;
     this.nextServe = w;
     const [a, c] = this.score, hi = Math.max(a, c), cap = this.to + 4;
@@ -639,6 +711,7 @@ class Match {
   }
 }
 // data.js の const を、ブラウザと Node の両方から参照するための小さな橋渡し
+function RULES_REF() { return typeof RULES !== 'undefined' ? RULES : globalThis.RULES; }
 function CHARS_REF() { return typeof CHARS !== 'undefined' ? CHARS : globalThis.CHARS; }
 function PARTNER_AI_REF() { return typeof PARTNER_AI !== 'undefined' ? PARTNER_AI : globalThis.PARTNER_AI; }
 
@@ -692,42 +765,46 @@ function armPose(pose, t, k) {
   }
 }
 
-const BODY = {
-  // シーズー：長い毛、垂れ耳、頭のちょんまげリボン
-  nagi(c, t, a, m, step) {
+// シーズー：長い毛、垂れ耳、頭のちょんまげリボン。P は配色
+function dogBody(c, t, a, m, step, P) {
     const tail = Math.sin(t * 7) * 5;
-    blob(c, -27, -44 + tail * 0.4, 10, 14, '#fffaf0', -0.7 + tail * 0.04);
-    limb(c, -10, -20, -12 + step, -4, 13, '#fffaf0'); limb(c, 10, -20, 12 - step, -4, 13, '#fffaf0');
-    limb(c, -15, -48, a[0][0], a[0][1], 11, '#efe2cc');
-    blob(c, 0, -34, 24, 24, '#fffaf0');
+    blob(c, -27, -44 + tail * 0.4, 10, 14, P.W, -0.7 + tail * 0.04);
+    limb(c, -10, -20, -12 + step, -4, 13, P.W); limb(c, 10, -20, 12 - step, -4, 13, P.W);
+    limb(c, -15, -48, a[0][0], a[0][1], 11, P.S);
+    blob(c, 0, -34, 24, 24, P.W);
     c.save(); c.beginPath(); c.ellipse(0, -34, 22.5, 22.5, 0, 0, TAU); c.clip();
-    c.fillStyle = '#2bb3a3'; c.fillRect(-30, -40, 60, 40); c.fillStyle = '#ffe27a'; c.fillRect(-30, -28, 60, 5); c.restore();
+    c.fillStyle = P.T; c.fillRect(-30, -40, 60, 40); c.fillStyle = '#ffe27a'; c.fillRect(-30, -28, 60, 5); c.restore();
     // ちょんまげ
     c.beginPath(); c.moveTo(-3, -92); c.quadraticCurveTo(-20, -106, -15, -115); c.quadraticCurveTo(-6, -111, -2, -120); c.quadraticCurveTo(5, -110, 15, -114); c.quadraticCurveTo(16, -103, 5, -92); c.closePath();
-    c.fillStyle = '#c98f5a'; c.fill(); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = INK; c.stroke();
-    blob(c, 0, -72, 29, 23, '#c98f5a');
+    c.fillStyle = P.B; c.fill(); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = INK; c.stroke();
+    blob(c, 0, -72, 29, 23, P.B);
     // 額から口元へ流れる白い毛
     c.beginPath(); c.moveTo(1, -94); c.quadraticCurveTo(9, -94, 10, -78); c.quadraticCurveTo(28, -74, 25, -60); c.lineTo(20, -55); c.lineTo(15, -50); c.lineTo(9, -53); c.lineTo(4, -48); c.lineTo(-2, -53); c.lineTo(-9, -51); c.quadraticCurveTo(-19, -62, -7, -74); c.quadraticCurveTo(-3, -84, 1, -94);
-    c.fillStyle = '#fffaf0'; c.fill();
+    c.fillStyle = P.W; c.fill();
     // 垂れ耳
     for (const s of [-1, 1]) {
       c.save(); c.translate(s * 24, -84); c.scale(s, 1); c.rotate(-Math.sin(t * 5) * 0.05);
       c.beginPath(); c.moveTo(-5, -3); c.bezierCurveTo(14, -4, 17, 18, 13, 36); c.lineTo(7, 31); c.lineTo(2, 37); c.lineTo(-2, 29); c.quadraticCurveTo(-7, 14, -5, -3); c.closePath();
-      c.fillStyle = '#8f5a35'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.restore();
+      c.fillStyle = P.E; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.restore();
     }
     eyes(c, 5, -72, 12, 4.4, m);
     blob(c, 5, -65, 4.6, 3.2, INK, 0, 0);
     c.lineWidth = 2.2; c.strokeStyle = INK; c.beginPath(); c.arc(1, -61, 4, 0, Math.PI); c.moveTo(13, -61); c.arc(9, -61, 4, 0, Math.PI); c.stroke();
     // リボン
-    poly(c, [[1, -95], [-12, -103], [-12, -88]], '#ff5d73', 2.5); poly(c, [[1, -95], [14, -103], [14, -88]], '#ff5d73', 2.5); blob(c, 1, -95, 4, 4, '#ffe27a', 0, 2);
-    limb(c, 15, -48, a[1][0], a[1][1], 11, '#fffaf0');
-  },
+    poly(c, [[1, -95], [-12, -103], [-12, -88]], P.R, 2.5); poly(c, [[1, -95], [14, -103], [14, -88]], P.R, 2.5); blob(c, 1, -95, 4, 4, '#ffe27a', 0, 2);
+    limb(c, 15, -48, a[1][0], a[1][1], 11, P.W);
+  }
+
+const BODY = {
+  nagi(c, t, a, m, step) { dogBody(c, t, a, m, step, { W: '#fffaf0', B: '#c98f5a', E: '#8f5a35', S: '#efe2cc', T: '#2bb3a3', R: '#ff5d73' }); },
+  kage(c, t, a, m, step) { dogBody(c, t, a, m, step, { W: '#c9c4e8', B: '#5a4a8a', E: '#3a2f63', S: '#a9a2d0', T: '#b3264a', R: '#ffd23f' }); },
   gonzo(c, t, a, m, step) {
     for (const s of [-1, 1]) { limb(c, s * 16, -24, s * 30 + step * s * 0.4, -4, 7, '#c23a28', s * 8); limb(c, s * 8, -20, s * 13 - step * s * 0.4, -3, 7, '#c23a28', s * 5); }
+    // ハサミ：口の部分は切り抜いて、うしろの景色が見えるようにする
     const claw = (x, y, sx) => {
-      blob(c, x, y, 17, 15, '#ff6a4d');
-      poly(c, [[x + sx * 2, y - 3], [x + sx * 20, y - 14], [x + sx * 21, y + 6]], '#fff3df', 0);
-      c.beginPath(); c.moveTo(x + sx * 14, y - 9); c.lineTo(x + 1 * sx, y - 2); c.lineTo(x + sx * 16, y + 5); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+      c.save(); c.translate(x, y); c.scale(sx, 1);
+      c.beginPath(); c.moveTo(-1, -1); c.ellipse(0, 0, 19, 15, 0, 0.42, TAU - 0.62); c.closePath();
+      c.fillStyle = '#ff6a4d'; c.fill(); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = INK; c.stroke(); c.restore();
     };
     limb(c, -24, -44, a[0][0] - 6, a[0][1], 9, '#c23a28'); claw(a[0][0] - 8, a[0][1], -1);
     limb(c, -10, -58, -12, -80, 5, '#e8503a'); limb(c, 12, -58, 14, -80, 5, '#e8503a');
@@ -1006,11 +1083,17 @@ function loadAll() {
     if (Array.isArray(a)) memory = [0, 1, 2].map(i => validSave(a[i]));
   } catch (e) { storageOK = false; }
 }
+const starCount = u => u.stars.reduce((a, v) => a + (v & 1) + (v >> 1 & 1) + (v >> 2 & 1), 0);
+const cleared = s => s.stage >= STAGES.length;
+const boostMax = s => (cleared(s) ? BOOST_MAX_URA : BOOST_MAX);
+const roster = s => [...PLAYABLE, ...(starCount(s.ura) >= ORCA_STARS ? ['orca'] : []), ...(s.ura.stage >= URA.length ? ['kage'] : [])];
 function validSave(s) {
-  if (!s || !Array.isArray(s.team) || s.team.length !== 2 || !s.team.every(c => PLAYABLE.includes(c))) return null;
-  const n = (v, m) => clamp(Math.floor(+v) || 0, 0, m), boosts = {};
-  for (const k of BOOST_KEYS) boosts[k] = n(s.boosts && s.boosts[k], BOOST_MAX);
-  return { name: !s.name || s.name === 'なぎさ団' ? DEFAULT_TEAM : String(s.name).slice(0, 8), team: s.team, stage: n(s.stage, STAGES.length), boosts, pts: n(s.pts, 99), wins: n(s.wins, 1e6), losses: n(s.losses, 1e6), at: +s.at || 0 };
+  if (!s || !Array.isArray(s.team) || s.team.length !== 2) return null;
+  const n = (v, m) => clamp(Math.floor(+v) || 0, 0, m), boosts = {}, u = s.ura || {};
+  const ura = { stage: n(u.stage, URA.length), stars: URA.map((_, i) => n(u.stars && u.stars[i], 7)), best: n(u.best, 9999) };
+  const team = s.team.map((c, i) => (roster({ ura }).includes(c) ? c : PLAYABLE[i]));
+  for (const k of BOOST_KEYS) boosts[k] = n(s.boosts && s.boosts[k], boostMax(s));
+  return { name: !s.name || s.name === 'なぎさ団' ? DEFAULT_TEAM : String(s.name).slice(0, 8), team, ura, stage: n(s.stage, STAGES.length), boosts, pts: n(s.pts, 99), wins: n(s.wins, 1e6), losses: n(s.losses, 1e6), at: +s.at || 0 };
 }
 function persist() {
   if (save) { save.at = Date.now(); memory[slot] = save; }
@@ -1102,7 +1185,7 @@ function showTitle() {
   mode = 'title'; save = null; match = null; bgName = 'noon'; $('hud').hidden = true; showPad();
   screen(`<h1>${GAME_TITLE}</h1>
     <div class="slots">${memory.map((s, i) => `<div class="slot">${s
-      ? `<button class="btn open" data-act="load" data-v="${i}"><b>${esc(s.name)}</b><span>${s.team.map(c => CHARS[c].name).join('・')}</span><span>${s.stage >= STAGES.length ? '全国制覇！' : STAGES[s.stage].cup + ' ' + STAGES[s.stage].round}</span><small>${s.wins}勝 ${s.losses}敗</small></button><button class="btn small del" data-act="askDel" data-v="${i}">消す</button>`
+      ? `<button class="btn open" data-act="load" data-v="${i}"><b>${esc(s.name)}</b><span>${s.team.map(c => CHARS[c].name).join('・')}</span><span>${cleared(s) ? `全国制覇！ 裏大会 ★${starCount(s.ura)}` : STAGES[s.stage].cup + ' ' + STAGES[s.stage].round}</span><small>${s.wins}勝 ${s.losses}敗</small></button><button class="btn small del" data-act="askDel" data-v="${i}">消す</button>`
       : `<button class="btn open" data-act="create" data-v="${i}"><b>データ${i + 1}</b><span>はじめから</span></button>`}</div>`).join('')}</div>
     <div class="row"><button class="btn small" data-act="help">あそびかた</button><button class="btn small" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button></div>
     ${storageOK ? '' : '<p class="cup">この開き方ではデータを保存できません</p>'}`, 'title');
@@ -1113,7 +1196,7 @@ function showSelect(isNew) {
 }
 function drawSelect(name) {
   screen(`<div class="bar"><h2>出場する2人をえらぶ</h2><label class="nm"><span>チーム名（8文字まで）</span><input id="teamName" type="text" maxlength="8" value="${esc(name)}" placeholder="${DEFAULT_TEAM}" autocomplete="off" enterkeyhint="done"></label></div>
-    <div class="cards">${PLAYABLE.map(id => { const c = CHARS[id], n = pick.map((p, i) => (p === id ? i : -1)).filter(i => i >= 0);
+    <div class="cards ${creating || roster(save).length < 6 ? '' : 'many'}">${(creating ? PLAYABLE : roster(save)).map(id => { const c = CHARS[id], n = pick.map((p, i) => (p === id ? i : -1)).filter(i => i >= 0);
       return `<button class="card ${n.length ? 'sel' : ''}" style="--c:${c.color}55" data-act="pick" data-v="${id}">${portrait(id)}
         ${n.length ? `<span class="tag">${n.map(i => (i ? '相方' : '操作')).join('＋')}</span>` : ''}
         <b>${c.name}</b><em>${c.type}</em>${statBars(id)}</button>`; }).join('')}</div>
@@ -1121,9 +1204,10 @@ function drawSelect(name) {
     <div class="foot"><button class="btn" data-act="selBack">もどる</button><button class="btn" data-act="swap" ${pick.length < 2 ? 'disabled' : ''}>操作と相方を入れかえ</button>
     <button class="btn main" data-act="selOk" ${pick.length < 2 ? 'disabled' : ''}>${pick.length < 2 ? (pick.length ? '相方をえらんでね' : '操作キャラをえらんでね') : 'このチームで行く'}</button></div>`);
 }
-let chosen = 0;
+let chosen = 0, home = 'main';
+const goHome = sel => (home === 'ura' ? showUra(sel) : showLadder(sel));
 function showLadder(sel) {
-  mode = 'ladder'; match = null; $('hud').hidden = true; showPad();
+  mode = 'ladder'; home = 'main'; match = null; $('hud').hidden = true; showPad();
   const cur = Math.min(save.stage, STAGES.length - 1); chosen = sel == null ? cur : sel;
   const S = STAGES[chosen]; bgName = S.bg;
   const node = (s, i) => `<button class="${i < save.stage ? 'done' : i === save.stage ? 'now' : ''} ${i === chosen ? 'pick' : ''}" data-act="node" data-v="${i}" ${i > save.stage ? 'disabled' : ''}>${s.round}<small>${i < save.stage ? '勝利' : i === save.stage ? 'つぎの試合' : '？？？'}</small></button>`;
@@ -1132,11 +1216,24 @@ function showLadder(sel) {
     <div class="cup">全国大会</div><div class="ladder">${STAGES.slice(REGIONAL_COUNT).map((s, i) => node(s, i + REGIONAL_COUNT)).join('')}</div>
     <div class="vs"><div class="panel">${portrait(save.team.join())}<b>${save.team.map(c => CHARS[c].name).join('・')}</b></div><strong>VS</strong>
     <div class="panel">${portrait(S.members.join(), `data-flip="1" data-tint="${S.tint}"`)}<b>${S.team}（${S.to}点先取）</b></div></div>
-    <div class="foot"><span class="cup">${save.stage >= STAGES.length ? '全国制覇ずみ。好きな相手と戦えます' : ''}</span><button class="btn main" data-act="start">試合開始</button></div>`);
+    <div class="foot"><span class="cup">${save.stage >= STAGES.length ? '全国制覇！ 好きな相手と戦えます' : ''}</span>${cleared(save) ? '<button class="btn ura" data-act="ura">裏大会へ</button>' : ''}<button class="btn main" data-act="start">試合開始</button></div>`);
+}
+function showUra(sel) {
+  mode = 'ladder'; home = 'ura'; match = null; $('hud').hidden = true; showPad();
+  const u = save.ura, stars = starCount(u); chosen = sel == null ? Math.min(u.stage, URA.length - 1) : sel;
+  const S = URA[chosen], got = u.stars[chosen], rank = RANKS.find(r => stars >= r[0])[1]; bgName = S.bg;
+  const mark = v => [1, 2, 4].map(b => `<i class="${v & b ? 'on' : ''}">★</i>`).join('');
+  const goals = ['試合に勝つ', `${S.to === 15 ? 9 : 3}点以内におさえて勝つ`, S.goal[2] + '（勝った試合のみ）'];
+  const hint = !roster(save).includes('orca') ? `★${ORCA_STARS}個でキングが仲間に` : !roster(save).includes('kage') ? '裏大会で優勝すると、かくしキャラが仲間に' : stars < 24 ? '★24個で称号「ビーチの神」' : 'すべての★を集めました！';
+  screen(`<div class="bar"><h2>裏大会</h2><span class="cup">★${stars}/24　称号：${rank}</span><button class="btn small" data-act="train">特訓${save.pts ? `（あと${save.pts}回）` : ''}</button><button class="btn small" data-act="team">名前・チーム変更</button><button class="btn small" data-act="omote">表の大会へ</button></div>
+    <div class="ladder eight">${URA.map((s, i) => `<button class="${i < u.stage ? 'done' : i === u.stage ? 'now' : ''} ${i === chosen ? 'pick' : ''}" data-act="uraNode" data-v="${i}" ${i > u.stage ? 'disabled' : ''}>${s.round}<small>${i > u.stage ? '？？？' : RULES[s.rule].name}</small><small class="stars">${mark(u.stars[i])}</small></button>`).join('')}</div>
+    <div class="vs two"><div class="panel">${portrait(S.members.join(), `data-flip="1" data-tint="${S.tint}"`)}<b>${S.team}（${S.to}点先取）</b></div>
+    <div class="panel info"><b>特別ルール：${RULES[S.rule].name}</b><span>${RULES[S.rule].desc}</span>${goals.map((g, i) => `<span class="goal ${got >> i & 1 ? 'on' : ''}"><i>★</i>${g}</span>`).join('')}</div></div>
+    <div class="foot"><span class="cup">${hint}</span><button class="btn ura" data-act="endless">無限勝ち抜き（最高${u.best}連勝）</button><button class="btn main" data-act="uraStart">試合開始</button></div>`);
 }
 function showTrain() {
-  screen(`<div class="panel"><h3>特訓</h3><p>試合に勝つと2回できます。効果はチームの2人ともに、ずっと続きます。</p><p><b>あと${save.pts}回</b></p>
-    <div class="train">${BOOST_KEYS.map(k => `<button class="btn" data-act="boost" data-v="${k}" ${save.pts < 1 || save.boosts[k] >= BOOST_MAX ? 'disabled' : ''}><span>${STAT_LABEL[k]}</span><span>${'●'.repeat(save.boosts[k])}${'○'.repeat(BOOST_MAX - save.boosts[k])}</span></button>`).join('')}</div>
+  screen(`<div class="panel"><h3>特訓</h3><p>${home === 'ura' ? '裏大会の初勝利で1回、無限勝ち抜きの5連勝ごとに1回できます。' : '試合に勝つと2回できます。'}効果はチームの2人ともに、ずっと続きます。</p><p><b>あと${save.pts}回</b></p>
+    <div class="train">${BOOST_KEYS.map(k => `<button class="btn" data-act="boost" data-v="${k}" ${save.pts < 1 || save.boosts[k] >= boostMax(save) ? 'disabled' : ''}><span>${STAT_LABEL[k]}</span><span>${'●'.repeat(save.boosts[k])}${'○'.repeat(boostMax(save) - save.boosts[k])}</span></button>`).join('')}</div>
     <button class="btn main" data-act="ladder">もどる</button></div>`, 'dim');
 }
 function helpHTML() {
@@ -1157,34 +1254,43 @@ const ACT = {
   sound() { Sound.setOn(!Sound.on); if (paused) drawPause(); else showTitle(); },
   pick(v) { const n = $('teamName').value; if (pick.length >= 2) pick = []; pick.push(v); drawSelect(n); },
   swap() { pick.reverse(); drawSelect($('teamName').value); },
-  selBack() { creating ? showTitle() : showLadder(); },
+  selBack() { creating ? showTitle() : goHome(); },
   selOk() {
     const name = $('teamName').value.trim().slice(0, 8) || DEFAULT_TEAM;
-    if (creating) save = { name, team: pick, stage: 0, boosts: { power: 0, jump: 0, speed: 0, tech: 0 }, pts: 0, wins: 0, losses: 0 };
+    if (creating) save = { name, team: pick, stage: 0, boosts: { power: 0, jump: 0, speed: 0, tech: 0 }, pts: 0, wins: 0, losses: 0, ura: { stage: 0, stars: URA.map(() => 0), best: 0 } };
     else { save.team = pick; save.name = name; }
-    persist(); showLadder();
+    persist(); if (creating) home = 'main'; goHome();
   },
   node(v) { showLadder(+v); },
-  ladder() { showLadder(); },
+  ladder() { goHome(); },
+  ura() { showUra(); },
+  omote() { showLadder(); },
+  uraNode(v) { showUra(+v); },
+  uraStart() { startMatch(chosen, 'ura'); },
+  endless() { startMatch(0, 'endless'); },
+  more() { startMatch(stageNo + 1, 'endless'); },
   team() { showSelect(false); },
   train() { showTrain(); },
-  boost(k) { if (save.pts > 0 && save.boosts[k] < BOOST_MAX) { save.pts--; save.boosts[k]++; persist(); } showTrain(); },
+  boost(k) { if (save.pts > 0 && save.boosts[k] < boostMax(save)) { save.pts--; save.boosts[k]++; persist(); } showTrain(); },
   start() { startMatch(chosen); },
-  retry() { startMatch(stageNo); },
+  retry() { startMatch(kind === 'endless' ? 0 : stageNo, kind); },
   resume() { togglePause(); },
-  quit() { paused = false; showLadder(stageNo); },
-  next() { paused = false; showLadder(); },
+  quit() { paused = false; goHome(kind === 'endless' ? undefined : stageNo); },
+  next() { paused = false; goHome(); },
 };
 
 // ---- 試合 ----
 let parts = [], says = [], trail = [], shake = 0, netShake = 0, stop = 0, bannerT = 0, rot = 0, result = null;
 function banner(text, t = 1.2) { const b = $('banner'); b.textContent = text; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); bannerT = t; }
-function startMatch(i) {
-  stageNo = i; const s = STAGES[i]; bgName = s.bg;
-  match = new Match({ mine: save.team, boosts: save.boosts, theirs: s.members, ai: aiForStage(i), to: s.to });
+let kind = 'main', cur = null; // kind: main（表）/ ura（裏大会）/ endless（無限勝ち抜き）
+function startMatch(i, type = 'main') {
+  kind = type; stageNo = i;
+  const s = cur = type === 'ura' ? URA[i] : type === 'endless' ? endlessStage(i) : STAGES[i]; bgName = s.bg;
+  const ai = type === 'ura' ? aiForUra(i) : type === 'endless' ? aiForEndless(i) : aiForStage(i);
+  match = new Match({ mine: save.team, boosts: save.boosts, theirs: s.members, ai, to: s.to, rule: s.rule });
   mode = 'match'; paused = false; result = null; parts = []; says = []; trail = []; ui.innerHTML = ''; clearInput();
   $('hud').hidden = false; $('nameL').textContent = save.name; $('nameR').textContent = s.team; $('cond').textContent = s.to + '点先取';
-  banner(`${s.cup} ${s.round}`, 1.4); Sound.fx('whistle'); showPad();
+  banner(type === 'main' ? `${s.cup} ${s.round}` : s.rule ? `${RULES[s.rule].name}！` : s.round, 1.6); Sound.fx('whistle'); showPad();
 }
 function togglePause() {
   if (mode !== 'match' || result) return;
@@ -1194,12 +1300,13 @@ function drawPause() {
   screen(`<div class="panel"><h3>ポーズ</h3>${helpHTML()}<div class="row"><button class="btn" data-act="quit">試合をやめる</button><button class="btn" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button><button class="btn main" data-act="resume">つづける</button></div></div>`, 'dim');
 }
 function finish(winner) {
+  if (kind !== 'main') { finishUra(winner); return; }
   const won = winner === 0, first = won && stageNo === save.stage; result = { won };
   if (won) { save.wins++; if (first) { save.stage++; save.pts += 2; } } else save.losses++;
   persist();
   const st = match.stats, [a, b] = match.score;
   const head = !won ? '負けてしまった…' : first && stageNo === REGIONAL_COUNT - 1 ? '地方大会 優勝！' : first && stageNo === STAGES.length - 1 ? '全国制覇！ 日本一！' : '勝利！';
-  const msg = !won ? '同じ試合にもう一度挑戦できます。' : !first ? 'おみごと！' : stageNo === REGIONAL_COUNT - 1 ? 'つぎは全国大会だ！' : stageNo === STAGES.length - 1 ? `${esc(save.name)}の名前が、高校バレーの歴史にきざまれました。` : `つぎは${STAGES[stageNo + 1].round}。`;
+  const msg = !won ? '同じ試合にもう一度挑戦できます。' : !first ? 'おみごと！' : stageNo === REGIONAL_COUNT - 1 ? 'つぎは全国大会だ！' : stageNo === STAGES.length - 1 ? `${esc(save.name)}の名前が、高校バレーの歴史にきざまれました。<br><b>「裏大会」への扉が開いた…！</b>` : `つぎは${STAGES[stageNo + 1].round}。`;
   setTimeout(() => {
     if (mode !== 'match') return;
     screen(`<div class="panel"><h3>${head}</h3>${portrait(save.team.join(), `data-pose="${won ? 'win' : 'lose'}" style="width:18em;height:8em;margin:0 auto"`)}
@@ -1207,6 +1314,38 @@ function finish(winner) {
       <div class="row">${won ? '<button class="btn main" data-act="next">トーナメント表へ</button>' : '<button class="btn" data-act="quit">トーナメント表へ</button><button class="btn main" data-act="retry">もう一度</button>'}</div></div>`, 'dim');
     $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
   }, 500);
+}
+function showResult(won, head, lines, buttons) {
+  setTimeout(() => {
+    if (mode !== 'match') return;
+    screen(`<div class="panel"><h3>${head}</h3>${portrait(save.team.join(), `data-pose="${won ? 'win' : 'lose'}" style="width:18em;height:7em;margin:0 auto"`)}
+      <p><b style="font-size:1.5em">${match.score.join(' − ')}</b></p>${lines.map(l => `<p>${l}</p>`).join('')}<div class="row">${buttons}</div></div>`, 'dim');
+    $('pad').hidden = true; $('pauseBtn').hidden = true; Sound.fx(won ? 'win' : 'lose');
+  }, 500);
+}
+function finishUra(winner) {
+  const won = winner === 0, u = save.ura, before = roster(save); result = { won };
+  won ? save.wins++ : save.losses++;
+  const lines = [];
+  if (kind === 'endless') {
+    const n = stageNo + (won ? 1 : 0), record = n > u.best;
+    if (record) u.best = n;
+    if (won && n % 5 === 0) { save.pts++; lines.push(`${n}連勝のごほうび！ 特訓が1回できます。`); }
+    lines.push(`${won ? 'ただいま' : '記録'} <b>${n}連勝</b>${record ? '　自己ベスト更新！' : `　（最高${u.best}連勝）`}`);
+    persist();
+    showResult(won, won ? '勝ち抜き！' : 'ここまで！', lines, won ? '<button class="btn" data-act="next">ここでやめる</button><button class="btn main" data-act="more">つぎの相手へ</button>' : '<button class="btn" data-act="next">裏大会へもどる</button><button class="btn main" data-act="retry">最初から挑戦</button>');
+    return;
+  }
+  const [key, need, text] = cur.goal, got = [won, won && match.score[1] <= (cur.to === 15 ? 9 : 3), won && match.stats[key] >= need];
+  const first = won && stageNo === u.stage; if (first) { u.stage++; save.pts++; }
+  got.forEach((g, i) => { if (g) u.stars[stageNo] |= 1 << i; });
+  if (won) lines.push(`<span class="big">${got.map(g => `<i class="${g ? 'on' : ''}">★</i>`).join('')}</span>`);
+  lines.push(`${text}：${Math.min(match.stats[key], need)}/${need}`);
+  for (const id of roster(save)) if (!before.includes(id)) lines.push(`<b>「${CHARS[id].name}」が仲間になった！</b>`);
+  if (first) lines.push('特訓が1回できます。');
+  persist();
+  showResult(won, !won ? '負けてしまった…' : first && stageNo === URA.length - 1 ? '裏大会 優勝！ 真の王者！' : '勝利！', lines,
+    won ? '<button class="btn" data-act="retry">もう一度</button><button class="btn main" data-act="next">裏大会へ</button>' : '<button class="btn" data-act="quit">裏大会へ</button><button class="btn main" data-act="retry">もう一度</button>');
 }
 function sand(x, n = 10) { for (let i = 0; i < n; i++) parts.push({ x, y: GROUND, vx: rand(-130, 130), vy: rand(-190, -40), r: rand(2, 5), c: '#e2bd7c', l: 0.5 }); }
 function onEvent(e) {
@@ -1230,6 +1369,7 @@ function onEvent(e) {
       banner(e.match ? '試合終了' : e.out ? 'アウト！' : e.ace ? 'サービスエース！' : e.team === 0 ? 'ナイス！' : '相手のポイント', 1);
       if (mp) setTimeout(() => mode === 'match' && !result && banner('マッチポイント'), 1050); break;
     }
+    case 'rule': if (match.score[0] + match.score[1]) setTimeout(() => mode === 'match' && !result && banner(RULES[e.rule].name + '！', 1.2), 50); break;
     case 'over': finish(e.winner); break;
   }
 }
@@ -1244,23 +1384,35 @@ function drawCheer(c, x, name, color) {
   c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '800 23px "Hiragino Mincho ProN","Yu Mincho",serif';
   c.fillText('必勝　' + name, x, y + 31 + sway / 2, w - 20);
 }
+// 暗闇ルール：ボールと味方のまわりだけ明るくする
+const darkCv = document.createElement('canvas'); darkCv.width = W / 2; darkCv.height = 270;
+function drawDark(c, b) {
+  const d = darkCv.getContext('2d'); d.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, 540); d.fillStyle = 'rgba(6,8,30,.93)'; d.fillRect(0, 0, W, 540);
+  d.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r] of [[b.x, b.y, 105], ...match.players.slice(0, 2).map(p => [p.x, p.y - 50, 120])]) {
+    const g = d.createRadialGradient(x, y, r * 0.35, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); d.fillStyle = g; d.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  c.drawImage(darkCv, 0, 0, W, 540);
+}
 function drawMatch(dt) {
   const b = match.ball, c = ctx;
-  drawCheer(c, 285, save.name, '#2f5fb3'); drawCheer(c, 675, STAGES[stageNo].team, '#a8324a');
+  drawCheer(c, 285, save.name, '#2f5fb3'); drawCheer(c, 675, cur.team, '#a8324a');
   for (const p of match.players) {
     c.fillStyle = 'rgba(29,43,79,.22)'; const k = 1 - (GROUND - p.y) / 320;
     c.beginPath(); c.ellipse(p.x, GROUND + 3, 30 * k, 7 * k, 0, 0, TAU); c.fill();
   }
   c.fillStyle = 'rgba(29,43,79,.28)'; c.beginPath(); c.ellipse(b.x, GROUND + 4, 14, 4.5, 0, 0, TAU); c.fill();
   // 落下地点
-  if (match.state === 'rally' && match.landing && b.x > -200) {
+  const ring = () => { if (!(match.state === 'rally' && match.landing)) return;
     const mine = match.floorX < NET; c.strokeStyle = mine ? '#ff5d73' : '#ffffffaa'; c.lineWidth = 3.5;
     c.beginPath(); c.ellipse(match.floorX, GROUND + 4, 20 + Math.sin(clock * 12) * 3, 6, 0, 0, TAU); c.stroke();
-  }
+  };
+  ring();
   drawNet(c, netShake);
   for (const p of match.players) {
     const o = { pose: p.pose, t: clock + p.idx * 0.7 + p.team, dir: p.pose === 'dive' ? p.diveDir : p.dir, k: clamp(p.poseT / 0.3, 0, 1), scale: 1, res };
-    if (p.team) drawTinted(c, p.id, p.x, p.y, Object.assign(o, { tint: STAGES[stageNo].tint })); else drawChar(c, p.id, p.x, p.y, o);
+    if (p.team) drawTinted(c, p.id, p.x, p.y, Object.assign(o, { tint: cur.tint })); else drawChar(c, p.id, p.x, p.y, o);
   }
   const me = match.players[0], tk = match.taker === me && match.state === 'rally';
   c.textAlign = 'center'; c.lineJoin = 'round';
@@ -1270,9 +1422,12 @@ function drawMatch(dt) {
   if (!paused && match.state === 'rally') { trail.push([b.x, b.y]); if (trail.length > (b.special ? 16 : 8)) trail.shift(); } else if (match.state !== 'rally') trail.length = 0;
   let by = b.y, alpha = 1;
   if (b.special === 'nagi') by += Math.sin(clock * 26) * 24;
+  if (b.special === 'kage') { by += Math.sin(clock * 20) * 14; alpha = 0.12 + 0.88 * Math.max(0, Math.sin(clock * 22)); }
   if (b.special === 'pyun') alpha = b.t > 0.1 ? 0.1 : 1;
   if (b.kind === 'spike' || b.special) trail.forEach(([x, y], i) => { c.globalAlpha = alpha * i / trail.length * 0.5; c.fillStyle = b.special ? CHARS[b.special].color : '#fff'; c.beginPath(); c.arc(x, y, BALL_R * i / trail.length * (b.special ? 1.5 : 0.9), 0, TAU); c.fill(); });
   c.globalAlpha = alpha; drawBall(c, b.x, by, rot); c.globalAlpha = 1;
+  if (match.ruleInfo.dark) { drawDark(c, b); ring(); }
+  if (match.wind) { const s = Math.sign(match.wind), n = Math.abs(match.wind) > 72 ? 3 : 2; label('風 ' + (s > 0 ? '▶' : '◀').repeat(n), NET, 108, '#c9f3ff', 22); }
   if (b.y < -14) { label('▲', clamp(b.x, 20, W - 20), 74, '#fff', 20); }
   for (const q of parts) {
     if (!paused) { q.l -= dt; if (!q.ring) { q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } }
@@ -1281,7 +1436,7 @@ function drawMatch(dt) {
     else { c.globalAlpha = Math.min(1, q.l * 4); c.fillStyle = q.c; c.beginPath(); c.arc(q.x, q.y, q.r, 0, TAU); c.fill(); c.globalAlpha = 1; }
   }
   parts = parts.filter(q => q.l > 0);
-  says = says.filter(s => s.l > 0); says.forEach(s => { if (!paused) s.l -= dt; label(s.text, s.p.x, s.p.y - 150 - (0.9 - s.l) * 14, '#ffd23f', 20); });
+  says = says.filter(s => s.l > 0); says.forEach(s => { if (!paused) s.l -= dt; label(s.text, clamp(s.p.x, 90, W - 90), s.p.y - 150 - (0.9 - s.l) * 14, '#ffd23f', 20); });
   // サーブゲージ
   if (match.state === 'serve' && match.server.human) {
     const x = 128, y = 262, h = 130, m = match.meter();
@@ -1300,7 +1455,7 @@ function frame(now) {
   if (mode === 'match' && match && !paused) {
     if (stop > 0) stop -= dt;
     else {
-      acc += dt; const n = Math.min(6, Math.floor(acc * 120)); acc -= n / 120;
+      acc += dt * match.speed; const n = Math.min(8, Math.floor(acc * 120)); acc -= n / 120;
       for (let i = 0; i < n; i++) {
         const inp = { left: held.left, right: held.right, down: held.down, jump: pressed.jump, hit: pressed.hit, sub: pressed.sub, special: pressed.special };
         for (const k in pressed) pressed[k] = false;
