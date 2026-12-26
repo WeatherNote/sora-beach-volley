@@ -789,12 +789,14 @@ function poly(c, pts, fill, lw = 3) {
 const pathMemo = new Map();
 const P2 = s => { let p = pathMemo.get(s); if (!p) pathMemo.set(s, p = new Path2D(s)); return p; };
 const oval = (x, y, rx, ry, rot = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, rot, 0, TAU); return p; };
+function shade(c, col, [x, y, w, h], k = 1) {
+  const g = c.createRadialGradient(x + w * 0.58, y + h * 0.2, 0, x + w * 0.52, y + h * 0.4, Math.max(w, h) * 0.78);
+  g.addColorStop(0, lite(col, 0.32 * k)); g.addColorStop(0.45, col); g.addColorStop(1, dusk(col, 0.36 * k)); return g;
+}
 // 立体的に塗る：上から光が当たり、下と外側が暗い。輪郭は同じ色の濃いもの
 function form(c, d, col, box, o = {}) {
-  const p = typeof d === 'string' ? P2(d) : d, [x, y, w, h] = box, k = o.k == null ? 1 : o.k;
-  const g = c.createRadialGradient(x + w * 0.58, y + h * 0.2, 0, x + w * 0.52, y + h * 0.4, Math.max(w, h) * 0.78);
-  g.addColorStop(0, lite(col, 0.32 * k)); g.addColorStop(0.45, col); g.addColorStop(1, dusk(col, 0.36 * k));
-  c.fillStyle = g; c.fill(p);
+  const p = typeof d === 'string' ? P2(d) : d;
+  c.fillStyle = shade(c, col, box, o.k == null ? 1 : o.k); c.fill(p);
   if (o.in) { c.save(); c.clip(p); o.in(); c.restore(); }
   if (o.lw !== 0) { c.lineWidth = o.lw || 2.4; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = o.line || dusk(col, 0.74); c.stroke(p); }
 }
@@ -853,9 +855,9 @@ function armPose(pose, t, k) {
   switch (pose) {
     case 'run': return [[-14 - s * 42, .86], [18 - s * 42, .86]];
     case 'jump': return [[-128, .82], [128, .82]];
-    case 'spike': return [[-62, .9], [73 + k * 142, 1]];
-    case 'toss': return [[-160, 1], [160, 1]];
-    case 'block': return [[-171, 1.12], [171, 1.12]];
+    case 'spike': return [[-62, .9], [73 + k * 92, 1]];
+    case 'toss': return [[-155, 1], [155, 1]];
+    case 'block': return [[-161, 1.1], [161, 1.1]];
     case 'receive': return [[64, 2], [60, 1.06]];
     case 'dive': return [[172, 1.1], [158, 1.1]];
     case 'win': return [[-146 + w, 1], [146 - w, 1]];
@@ -865,9 +867,9 @@ function armPose(pose, t, k) {
   }
 }
 // 肩の位置と腕の長さ（low = 下ろした時、up = 上げた時）から、ひじと手の位置を出す
-function armOf([deg, ext], sx, sy, low, up) {
+function armOf([deg, ext], sx, sy, low, up, bend = 1) {
   const a = deg * Math.PI / 180, high = clamp((0.15 - Math.cos(a)) / 0.95, 0, 1), L = (low + (up - low) * high) * Math.min(ext, 1.12) + (ext > 1.5 ? Math.abs(sx) * 1.7 : 0);
-  const H = [sx + Math.sin(a) * L, sy + Math.cos(a) * L], side = deg < 0 ? -1 : 1, bow = L * (ext < 1 ? .2 : .06);
+  const H = [sx + Math.sin(a) * L, sy + Math.cos(a) * L], side = deg < 0 ? -1 : 1, bow = L * bend * ((ext < 1 ? .2 : .06) * (1 - high) - .13 * high); // 上げた腕は、ひじが外へ出る
   return { S: [sx, sy], E: [sx + Math.sin(a) * L * .5 + Math.cos(a) * bow * side, sy + Math.cos(a) * L * .5 - Math.sin(a) * bow * side], H, a };
 }
 
@@ -883,14 +885,16 @@ function dogBody(c, t, a, m, step, P, U) {
     limb(c, x, -18, x + s, -7, 12.5, P.W); form(c, oval(x + s + 2.5, -4.6, 9.6, 5.8), P.W, [x + s - 7, -10, 19, 11], { lw: 2.2 });
     line(c, `M${x + s + 5} -5.5 l1 3.4 M${x + s + 8.6} -6 l.6 3`, dusk(P.W, 0.5), 1.4);
   }
-  sleeveArm(c, armOf(a[0], -18, -48, 27, 61), 9.5, dusk(P.W, 0.1), dusk(U, 0.15));
+  // 腕は胸の横の肩から出る。下げた時は胴のうしろ、上げた時は耳より手前に描く
+  const SH = 'M-13 -57 C-23 -52 -25 -38 -23 -25 C-10 -21 10 -21 23 -25 C25 -38 23 -52 13 -57Z', high = q => Math.abs(q[0]) > 70 && Math.abs(q[0]) < 169;
+  const limbOf = (q, i) => sleeveArm(c, armOf(q, i ? 19 : -19, -43, 25, 56), 9.5, i ? P.W : dusk(P.W, 0.06), U);
+  a.forEach((q, i) => { if (!high(q)) limbOf(q, i); });
   // 体操パンツとユニフォーム
   form(c, 'M-20 -32 C-22 -24 -22 -18 -20 -13 L-3 -12 L0 -18 L3 -12 L20 -13 C22 -18 22 -24 20 -32Z', '#2b3563', [-22, -34, 44, 24]);
   form(c, 'M-13 -57 C-23 -52 -25 -38 -23 -25 C-10 -21 10 -21 23 -25 C25 -38 23 -52 13 -57Z', U, [-25, -58, 50, 36], { in() {
     c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-26, -58); c.quadraticCurveTo(-15, -42, -19, -20); c.lineTo(-30, -20); c.fill(); c.beginPath(); c.moveTo(26, -58); c.quadraticCurveTo(15, -42, 19, -20); c.lineTo(30, -20); c.fill();
     c.fillStyle = 'rgba(20,16,60,.25)'; c.beginPath(); c.ellipse(2, -57, 27, 11, 0, 0, TAU); c.fill(); } });
   number(c, P.n, 0, -35, 16);
-  sleeveArm(c, armOf(a[1], 19, -48, 27, 61), 9.5, P.W, U); // 頭と耳のうしろから出る
   // ちょんまげ
   form(c, 'M-2 -97 C-9 -103 -21 -103 -24 -112 C-18 -110 -16 -111 -14 -114 C-15 -119 -13 -123 -9 -125 C-9 -121 -7 -119 -4 -118 C-3 -123 1 -127 6 -128 C5 -124 6 -121 9 -119 C13 -121 18 -121 22 -118 C18 -117 17 -114 17 -111 C21 -110 24 -108 26 -105 C19 -104 11 -103 6 -97Z', P.B, [-24, -128, 50, 34]);
   line(c, 'M0 -100 C-4 -107 -10 -109 -15 -109 M2 -101 C1 -109 1 -114 3 -119 M4 -100 C8 -108 13 -110 17 -109', dusk(P.B, 0.42), 1.5);
@@ -917,6 +921,10 @@ function dogBody(c, t, a, m, step, P, U) {
   // リボン
   for (const s of [-1, 1]) { c.save(); c.translate(3, -98); c.scale(s, 1); form(c, 'M1 0 C5 -8 13 -11 17 -8 C19 -3 19 4 16 8 C11 9 5 6 1 0Z', P.R, [0, -10, 19, 19], { lw: 2 }); line(c, 'M4 0 C8 -2 11 -3 13 -3 M5 2 C8 3 10 3 12 4', dusk(P.R, .35), 1.3); c.restore(); }
   form(c, oval(3, -98, 4.3, 4.6), lite(P.R, .15), [-1, -103, 9, 9], { lw: 1.8 });
+  a.forEach((q, i) => { // 上げた腕：付け根の線を消して、ユニフォームの肩とつなげる
+    if (!high(q)) return; limbOf(q, i);
+    c.save(); c.clip(P2(SH)); c.fillStyle = shade(c, U, [-25, -58, 50, 36]); c.beginPath(); c.arc(i ? 18 : -18, -42, 9.4, 0, TAU); c.fill(); c.restore();
+  });
 }
 
 const BODY = {
@@ -934,7 +942,7 @@ const BODY = {
       line(c, 'M-6 -11 C-1 -16 8 -16 14 -14', '#ffb39a', 3); blob(c, -7, -5, 1.6, 1.6, dusk(R, .3), 0, 0); blob(c, -4, 6, 1.6, 1.6, dusk(R, .3), 0, 0); blob(c, -9, 2, 1.2, 1.2, dusk(R, .3), 0, 0); c.restore();
     };
     const A0 = armOf([a[0][0] * (Math.abs(a[0][0]) < 40 ? 2.4 : 1), a[0][1]], -32, -45, 17, 42), A1 = armOf([a[1][0] * (Math.abs(a[1][0]) < 40 ? 2.4 : 1), a[1][1]], 36, -45, 17, 42);
-    tube(c, A0, 9, D); tube(c, A1, 9, D); claw(A0, A0.H[0] > 0 ? 1 : -1);
+    tube(c, A0, 9, D); tube(c, A1, 9, D); if (A0.H[0] > 0) claw(A0, 1);
     for (const s of [-1, 1]) limb(c, 2 + s * 12, -60, 2 + s * 13, -80, 5.5, R);
     // 甲羅
     form(c, 'M-40 -44 L-46 -50 L-38 -52 L-40 -59 L-31 -59 C-22 -68 -10 -70 2 -70 C14 -70 26 -67 34 -59 L43 -59 L41 -52 L49 -50 L43 -44 C44 -30 25 -17 2 -17 C-21 -17 -41 -30 -40 -44Z', R, [-44, -72, 92, 56]);
@@ -951,7 +959,7 @@ const BODY = {
     for (const s of [-1, 1]) form(c, oval(2 + s * 13, -86, 10, 11), '#ffffff', [-8 + s * 13, -97, 20, 22], { k: .55, line: dusk(R, .7) });
     eyes(c, 3.5, -85.5, 12.5, 4.7, m, t, '#8a3b12');
     form(c, 'M-24 -103 C-18 -105 -9 -101 -3 -96 L-5 -91 C-11 -94 -18 -97 -24 -97Z', '#5a1a20', [-24, -104, 21, 13], { lw: 1 }); form(c, 'M28 -103 C22 -105 13 -101 7 -96 L9 -91 C15 -94 22 -97 28 -97Z', '#5a1a20', [7, -104, 21, 13], { lw: 1 });
-    claw(A1, 1);
+    if (A0.H[0] <= 0) claw(A0, -1); claw(A1, 1);
   },
 
   fuwari(c, t, a, m, step, U) {
@@ -963,7 +971,7 @@ const BODY = {
     };
     const P2x = (x, w, w1, w2, y2) => { const p = new Path2D(); p.moveTo(x - w, -50); p.bezierCurveTo(x - w + w1, -34, x - w * .7 + w1, -20, x + w2 - 1, y2); p.quadraticCurveTo(x + w2 + 1.5, y2 + 3, x + w2 + 3, y2 - 1); p.bezierCurveTo(x + w * .9 + w1, -18, x + w + w1, -34, x + w, -50); p.closePath(); return p; };
     for (const i of [-2, 2, -1, 1, 0]) leg(i * 10.5, i, 4.6, i % 2 ? '#c6a4f2' : K);
-    for (const [q, x] of [[a[0], -29], [a[1], 31]]) { const A = armOf(q, x, -53, 29, 58); tube(c, A, 7, K); form(c, oval(...A.H, 5.6, 5.2), K, [A.H[0] - 6, A.H[1] - 6, 12, 12], { lw: 1.9 }); } // かさのふちの下から出る
+    for (const [q, x] of [[a[0], -27], [a[1], 29]]) { const A = armOf(q, x, -47, 27, 62, 2.4); tube(c, A, 7, K); form(c, oval(...A.H, 5.6, 5.2), K, [A.H[0] - 6, A.H[1] - 6, 12, 12], { lw: 1.9 }); } // かさのふちの下から出る
     // かさ
     const bell = 'M-37 -52 C-42 -92 -24 -113 1 -113 C26 -113 44 -92 39 -52 C36 -45 29 -45 26 -51 C23 -43 14 -43 11 -50 C8 -42 -5 -42 -8 -50 C-11 -43 -21 -43 -24 -51 C-27 -45 -34 -45 -37 -52Z';
     c.save(); c.globalAlpha *= .95;
@@ -984,7 +992,7 @@ const BODY = {
     const B = '#2c5fc4', O = '#ffa62b';
     for (const [x, s] of [[-10, step], [11, -step]]) { form(c, `M${x + s - 8} -9 C${x + s - 12} -3 ${x + s - 11} 0 ${x + s - 7} 0 L${x + s + 12} 0 C${x + s + 15} -2 ${x + s + 9} -9 ${x + s + 4} -10Z`, O, [x + s - 12, -10, 26, 11], { lw: 2 }); line(c, `M${x + s + 1} -5 l2 4 M${x + s + 6} -5 l2.5 3.5`, dusk(O, .45), 1.4); }
     form(c, 'M-20 -20 L-34 -9 L-17 -11Z', dusk(B, .25), [-34, -20, 18, 12], { lw: 2 });
-    flipper(c, armOf(a[0], -25, -58, 31, 42), 13, 8, dusk(B, .25));
+    flipper(c, armOf(a[0], -20, -46, 31, 50), 14, 8, dusk(B, .2)); flipper(c, armOf(a[1], 21, -46, 31, 50), 14, 8, B); // 両方とも胴のうしろの肩から
     // 体
     form(c, 'M1 -108 C30 -108 31 -80 28 -60 C32 -40 31 -20 22 -10 C12 -3 -12 -3 -22 -10 C-31 -20 -32 -40 -28 -60 C-31 -80 -28 -108 1 -108Z', B, [-31, -108, 62, 104], { in() {
       const g = c.createLinearGradient(0, -60, 0, -6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfdcf2'); c.fillStyle = g; c.fill(P2('M4 -56 C22 -56 26 -36 23 -20 C20 -8 -10 -7 -14 -18 C-19 -34 -14 -56 4 -56Z'));
@@ -1002,7 +1010,6 @@ const BODY = {
     // くちばし
     if (m === 'win') form(c, 'M5 -66 C12 -64 24 -64 31 -67 C26 -54 10 -53 5 -66Z', '#d9483c', [5, -67, 26, 13], { lw: 1.8 });
     form(c, 'M4 -70 C10 -75 18 -75 23 -72 C30 -71 36 -68 38 -64 C28 -62 12 -60 4 -64Z', O, [4, -75, 34, 14], { lw: 2.1 }); line(c, 'M5 -66 C16 -64 27 -65 36 -64.5', dusk(O, .5), 1.5); blush(c, -8, -66, 5);
-    flipper(c, armOf(a[1], 26, -58, 31, 42), 13, 8, B);
   },
 
   noppo(c, t, a, m, step, U) {
@@ -1014,10 +1021,7 @@ const BODY = {
       flipper(c, A, 15, 10, col);
     };
     form(c, 'M-20 -44 C-32 -44 -39 -39 -43 -32 L-34 -32 L-39 -26 L-29 -27 C-26 -24 -22 -24 -18 -26Z', dusk(Wh, .12), [-43, -46, 26, 22]);
-    wing(armOf(a[0], -17, -48, 25, 50), dusk(Wh, .16));
-    form(c, 'M-24 -36 C-26 -52 -12 -60 2 -59 C18 -59 27 -48 25 -34 C23 -22 12 -17 -1 -17 C-14 -17 -23 -24 -24 -36Z', Wh, [-26, -60, 52, 44]);
-    form(c, 'M-20 -50 C-10 -45 12 -45 22 -50 C28 -42 27 -32 23 -26 C10 -20 -10 -20 -22 -27 C-27 -35 -26 -44 -20 -50Z', U, [-26, -51, 53, 30], { in() { c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-30, -54); c.quadraticCurveTo(-14, -40, -22, -18); c.lineTo(-34, -18); c.fill(); } });
-    number(c, '5', 2, -35, 16);
+    wing(armOf(a[0], -15, -42, 25, 54), dusk(Wh, .14));
     // 首と頭
     form(c, 'M-8 -50 C-3 -58 -4 -68 -9 -78 C-16 -92 -11 -110 5 -111 C18 -111 24 -102 22 -93 C20 -86 13 -83 12 -76 C12 -66 17 -58 16 -49 C8 -44 -1 -45 -8 -50Z', Wh, [-14, -112, 38, 68]);
     line(c, 'M-5 -62 l5 2 M-6 -69 l5 2 M8 -58 l4 -1.5', dusk(Wh, .25), 1.5);
@@ -1026,7 +1030,10 @@ const BODY = {
     form(c, `M15 -93 C30 -90 46 -90 60 -89 C56 ${-72 + open} 36 ${-62 + open} 21 ${-70 + open} C14 ${-74 + open} 12 -84 15 -93Z`, O, [12, -94, 48, 30], { in() { line(c, `M22 -86 C28 ${-76 + open} 38 ${-74 + open} 46 -84 M20 -80 C26 ${-70 + open} 36 ${-68 + open} 44 -76`, 'rgba(190,70,20,.4)', 1.7); } });
     form(c, 'M14 -100 C28 -102 48 -97 62 -91 C64 -88 62 -85 59 -86 C44 -90 28 -89 14 -90Z', '#ffc04a', [14, -102, 50, 17]); line(c, 'M20 -97 C32 -97 44 -94 53 -91', '#fff0c0', 1.8);
     eyes(c, 7, -99, 6, 4, m, t, '#1f6f8a'); blush(c, 4, -89, 5);
-    wing(armOf(a[1], 21, -47, 25, 50), Wh);
+    wing(armOf(a[1], 16, -42, 25, 54), Wh); // くちばしより手前、胴よりうしろ
+    form(c, 'M-24 -36 C-26 -52 -12 -60 2 -59 C18 -59 27 -48 25 -34 C23 -22 12 -17 -1 -17 C-14 -17 -23 -24 -24 -36Z', Wh, [-26, -60, 52, 44]);
+    form(c, 'M-20 -50 C-10 -45 12 -45 22 -50 C28 -42 27 -32 23 -26 C10 -20 -10 -20 -22 -27 C-27 -35 -26 -44 -20 -50Z', U, [-26, -51, 53, 30], { in() { c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-30, -54); c.quadraticCurveTo(-14, -40, -22, -18); c.lineTo(-34, -18); c.fill(); } });
+    number(c, '5', 2, -35, 16);
   },
 
   orca(c, t, a, m, step, U) {
@@ -1035,7 +1042,7 @@ const BODY = {
     form(c, `M-22 -70 C-40 -52 ${-48 + flap} -28 ${-46 + flap} -6 C-34 -10 -26 -6 -16 -10 L18 -10 L24 -66Z`, '#b3223f', [-50, -72, 74, 66]); line(c, `M-30 -52 C-36 -36 ${-38 + flap} -22 ${-36 + flap} -11`, dusk('#b3223f', .4), 1.8);
     limb(c, -22, -24, -42, -16 + flap * .6, 11, K); form(c, `M-40 ${-20 + flap * .6} C-48 -32 -58 -36 -64 -34 C-60 -26 -58 -22 -54 ${-16 + flap * .6} C-60 -10 -62 -4 -60 2 C-52 0 -44 -6 -38 ${-12 + flap * .6}Z`, K, [-64, -36, 28, 38]);
     for (const [x, s] of [[-12, step], [14, -step]]) form(c, oval(x + s, -6, 12, 7), K, [x + s - 12, -13, 24, 14]);
-    flipper(c, armOf(a[0], -30, -60, 33, 48), 18, 10, dusk(K, .2));
+    flipper(c, armOf(a[0], -25, -44, 34, 56), 18, 10, dusk(K, .15)); flipper(c, armOf(a[1], 29, -44, 34, 56), 18, 10, K);
     form(c, 'M-24 -78 C-36 -80 -48 -90 -53 -101 C-40 -101 -26 -97 -16 -90Z', K, [-53, -102, 38, 24]);
     form(c, 'M3 -104 C28 -104 40 -80 38 -52 C38 -24 26 -6 3 -6 C-22 -6 -35 -24 -34 -52 C-36 -80 -22 -104 3 -104Z', K, [-36, -104, 75, 98], { in() {
       const g = c.createLinearGradient(0, -60, 0, -6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9d5ea'); c.fillStyle = g; c.fill(P2('M8 -62 C26 -64 42 -58 40 -44 C36 -24 28 -8 8 -6 C-8 -6 -14 -20 -13 -34 C-12 -50 -4 -61 8 -62Z'));
@@ -1048,7 +1055,6 @@ const BODY = {
     if (m === 'lose') line(c, 'M4 -54 C9 -59 15 -59 20 -54', '#2a3350', 2.4); else form(c, 'M-3 -59 C6 -54 18 -54 28 -60 C25 -46 4 -45 -3 -59Z', '#8c2338', [-3, -60, 31, 14], { lw: 2, in() { c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-1 + i * 5, -61); c.lineTo(4 + i * 5, -61); c.lineTo(1.5 + i * 5, -52.5); c.fill(); } } });
     // 王冠
     form(c, 'M-17 -98 L-22 -120 L-10 -111 L3 -127 L16 -111 L28 -120 L23 -98 C10 -93 -4 -93 -17 -98Z', G, [-22, -127, 50, 32]); line(c, 'M-17 -102 C-4 -97 10 -97 23.5 -102', dusk(G, .4), 1.8); blob(c, 3, -105, 4, 4.5, '#ff4d6a', 0, 1.5); blob(c, 2, -106.5, 1.2, 1.2, '#fff', 0, 0); for (const [x, y] of [[-22, -120], [3, -127], [28, -120]]) blob(c, x, y, 3, 3, '#fff3b8', 0, 1.5);
-    flipper(c, armOf(a[1], 35, -60, 33, 48), 18, 10, K);
   },
 };
 
