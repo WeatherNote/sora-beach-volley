@@ -96,13 +96,18 @@ input[type=text] { font:inherit; font-size:max(1em,16px); font-weight:700; borde
 /* タッチ操作 */
 #pad button { position:fixed; z-index:5; border:3px solid #fff; background:#1d2b4f88; color:#fff; font-weight:800; border-radius:50%; padding:0; line-height:1.2; touch-action:none; }
 #pad button.on { background:#fff; color:var(--ink); }
-#pad .mv { width:68px; height:68px; font-size:24px; bottom:calc(8px + env(safe-area-inset-bottom)); }
-#pad [data-k=left] { left:max(6px, env(safe-area-inset-left)); } #pad [data-k=right] { left:calc(max(6px, env(safe-area-inset-left)) + 74px); }
-#pad .a { right:max(6px, env(safe-area-inset-right)); }
-#pad .hit { width:76px; height:76px; font-size:19px; bottom:calc(8px + env(safe-area-inset-bottom)); background:#ff5d73bb; }
-#pad .jump { width:70px; height:70px; font-size:13px; right:calc(max(6px, env(safe-area-inset-right)) + 82px); bottom:calc(6px + env(safe-area-inset-bottom)); background:#2f6fd6aa; }
-#pad .sp { width:62px; height:62px; font-size:16px; bottom:calc(92px + env(safe-area-inset-bottom)); opacity:.45; }
-#pad .sub { width:62px; height:62px; font-size:11px; bottom:calc(162px + env(safe-area-inset-bottom)); }
+#pad { --s:1; --b:calc(10px + env(safe-area-inset-bottom)); --l:max(16px, calc(env(safe-area-inset-left) - 35px)); --r:max(14px, calc(env(safe-area-inset-right) - 35px)); }
+/* 見た目より広めに反応する */
+#pad button::after { content:""; position:absolute; inset:-6px; border-radius:50%; } #pad .mv::after { inset:-16px; }
+#pad .mv { width:calc(78px * var(--s)); height:calc(78px * var(--s)); font-size:calc(27px * var(--s)); bottom:var(--b); background:#1d2b4f55; }
+#pad [data-k=left] { left:var(--l); } #pad [data-k=right] { left:calc(var(--l) + 88px * var(--s)); }
+#pad .hit { width:calc(84px * var(--s)); height:calc(84px * var(--s)); font-size:calc(21px * var(--s)); right:var(--r); bottom:calc(var(--b) + 22px * var(--s)); background:#ff5d73bb; }
+#pad .jump { width:calc(80px * var(--s)); height:calc(80px * var(--s)); font-size:calc(15px * var(--s)); right:calc(var(--r) + 92px * var(--s)); bottom:var(--b); background:#2f6fd6aa; }
+#pad .sub { width:calc(64px * var(--s)); height:calc(64px * var(--s)); font-size:calc(11px * var(--s)); right:calc(var(--r) + 10px * var(--s)); bottom:calc(var(--b) + 116px * var(--s)); }
+#pad .sp { width:calc(60px * var(--s)); height:calc(60px * var(--s)); font-size:calc(16px * var(--s)); right:calc(var(--r) + 12px * var(--s)); bottom:calc(var(--b) + 190px * var(--s)); opacity:.45; }
+#pad button.free { left:var(--x); top:var(--y); right:auto; bottom:auto; transform:translate(-50%,-50%); }
+#pad.edit button { opacity:1; border-style:dashed; border-color:var(--sun); }
+.dim .pads { width:27em; padding:.8em 1em; } .btn.cur { background:var(--sun); }
 #pad .sp.ready { opacity:1; background:#ffd23f; color:var(--ink); }
 #pad button.on { background:#fff; color:var(--ink); }
 #pauseBtn { position:fixed; z-index:6; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); width:44px; height:44px; border-radius:50%; border:3px solid #fff; background:#1d2b4f99; color:#fff; font-weight:900; }
@@ -1105,7 +1110,7 @@ let save = null, slot = 0;
 let res = 1;
 function resize() {
   const w = Math.min(innerWidth, innerHeight * 16 / 9), st = $('stage');
-  st.style.width = w + 'px'; st.style.height = w * 9 / 16 + 'px'; st.style.fontSize = w / 60 + 'px';
+  applyPad(); st.style.width = w + 'px'; st.style.height = w * 9 / 16 + 'px'; st.style.fontSize = w / 60 + 'px';
   res = clamp(w / W * (devicePixelRatio || 1), 0.75, 2);
   canvas.width = Math.round(W * res); canvas.height = Math.round(540 * res);
 }
@@ -1140,18 +1145,46 @@ function updateMove() {
   const v = [...moveTouch.values()];
   for (const k of ['left', 'right']) { held[k] = v.includes(k); document.querySelector(`#pad [data-k=${k}]`).classList.toggle('on', held[k]); }
 }
-function moveSide(e) {
-  const r = document.querySelector('#pad [data-k=right]').getBoundingClientRect();
-  return e.clientX < r.left - 6 ? 'left' : 'right';
+const padBtn = k => document.querySelector(`#pad [data-k=${k}]`);
+const centerOf = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function moveSide(e) { // 近いほうのボタン
+  const d = k => { const [x, y] = centerOf(padBtn(k)); return Math.hypot(e.clientX - x, e.clientY - y); };
+  return d('left') < d('right') ? 'left' : 'right';
+}
+
+// ---- ボタン配置（この端末だけの設定。セーブデータとは別） ----
+const PAD_KEY = 'sora-pad-v1', PAD_SIZES = [['小', 0.85], ['中', 1], ['大', 1.2]];
+let padSet = { size: 1, pos: {} }, padEdit = false;
+try {
+  const v = JSON.parse(localStorage.getItem(PAD_KEY));
+  if (v && PAD_SIZES[v.size]) for (const [k, q] of Object.entries((padSet.size = v.size, v.pos || {})))
+    if (/^(left|right|special|sub|jump|hit)$/.test(k) && ['l', 'r'].includes(q[0]) && isFinite(q[1]) && isFinite(q[2])) padSet.pos[k] = [q[0], +q[1], +q[2]];
+} catch (_) {}
+const savePad = () => { try { localStorage.setItem(PAD_KEY, JSON.stringify(padSet)); } catch (_) {} };
+// 動かしたボタンは、近い側の端と下からの距離でおぼえる（画面の大きさが変わってもずれにくい）
+function applyPad() {
+  $('pad').style.setProperty('--s', Math.min(PAD_SIZES[padSet.size][1], innerHeight / 325, innerWidth / 375));
+  document.querySelectorAll('#pad button').forEach(b => {
+    const q = padSet.pos[b.dataset.k]; b.classList.toggle('free', !!q); if (!q) return;
+    b.style.setProperty('--x', (q[0] === 'l' ? q[1] : innerWidth - q[1]) + 'px'); b.style.setProperty('--y', innerHeight - q[2] + 'px');
+  });
+}
+function dragPad(b, x, y) {
+  const h = b.offsetWidth / 2 + 4; x = clamp(x, h, innerWidth - h); y = clamp(y, h, innerHeight - h);
+  padSet.pos[b.dataset.k] = x < innerWidth / 2 ? ['l', Math.round(x), Math.round(innerHeight - y)] : ['r', Math.round(innerWidth - x), Math.round(innerHeight - y)];
+  applyPad();
 }
 document.querySelectorAll('#pad button').forEach(b => {
   const k = b.dataset.k, mv = b.classList.contains('mv');
+  let grab = null;
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {}
-    if (mv) { moveTouch.set(e.pointerId, k); updateMove(); } else { held[k] = pressed[k] = true; b.classList.add('on'); }
+    if (padEdit) { const [x, y] = centerOf(b); grab = [e.pointerId, x - e.clientX, y - e.clientY]; b.classList.add('on'); return; }
+    if (mv) { moveTouch.set(e.pointerId, moveSide(e)); updateMove(); } else { held[k] = pressed[k] = true; b.classList.add('on'); }
   });
+  b.addEventListener('pointermove', e => { if (padEdit && grab && grab[0] === e.pointerId) dragPad(b, e.clientX + grab[1], e.clientY + grab[2]); });
   if (mv) b.addEventListener('pointermove', e => { if (moveTouch.has(e.pointerId)) { moveTouch.set(e.pointerId, moveSide(e)); updateMove(); } });
-  const up = e => { if (mv) { moveTouch.delete(e.pointerId); updateMove(); } else { held[k] = false; b.classList.remove('on'); } };
+  const up = e => { if (grab) { grab = null; b.classList.remove('on'); if (padEdit) savePad(); return; } if (mv) { moveTouch.delete(e.pointerId); updateMove(); } else { held[k] = false; b.classList.remove('on'); } };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
 });
 // 離した合図（pointerup）が届かないことがあるので、実際に触れている指の数に合わせて古い記録を消す
@@ -1164,7 +1197,7 @@ function syncTouches(e) {
 for (const t of ['touchstart', 'touchend', 'touchcancel']) addEventListener(t, syncTouches, { capture: true, passive: true });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (moveTouch.delete(e.pointerId)) updateMove(); }, true);
 addEventListener('pagehide', clearInput);
-function showPad() { $('pad').hidden = !(touchMode && mode === 'match' && !paused); $('pauseBtn').hidden = !(mode === 'match' && !paused); }
+function showPad() { $('pad').hidden = !(padEdit || touchMode && mode === 'match' && !paused); $('pad').classList.toggle('edit', padEdit); $('pauseBtn').hidden = !(mode === 'match' && !paused); }
 $('portraitOk').onclick = () => { $('rotate').remove(); };
 $('pauseBtn').onclick = () => togglePause();
 
@@ -1196,7 +1229,7 @@ function showTitle() {
     <div class="slots">${memory.map((s, i) => `<div class="slot">${s
       ? `<button class="btn open" data-act="load" data-v="${i}"><b>${esc(s.name)}</b><span>${s.team.map(c => CHARS[c].name).join('・')}</span><span>${cleared(s) ? `全国制覇！ 裏大会 ★${starCount(s.ura)}` : STAGES[s.stage].cup + ' ' + STAGES[s.stage].round}</span><small>${s.wins}勝 ${s.losses}敗</small></button><button class="btn small del" data-act="askDel" data-v="${i}">消す</button>`
       : `<button class="btn open" data-act="create" data-v="${i}"><b>データ${i + 1}</b><span>はじめから</span></button>`}</div>`).join('')}</div>
-    <div class="row"><button class="btn small" data-act="help">あそびかた</button><button class="btn small" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button></div>
+    <div class="row"><button class="btn small" data-act="help">あそびかた</button>${touchMode ? '<button class="btn small" data-act="pad">ボタン配置</button>' : ''}<button class="btn small" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button></div>
     ${storageOK ? '' : '<p class="cup">この開き方ではデータを保存できません</p>'}`, 'title');
 }
 let pick = [], creating = false;
@@ -1284,6 +1317,10 @@ const ACT = {
   start() { startMatch(chosen); },
   retry() { startMatch(kind === 'endless' ? 0 : stageNo, kind); },
   resume() { togglePause(); },
+  pad() { drawPadEdit(); },
+  padSize(v) { padSet.size = +v; savePad(); drawPadEdit(); },
+  padReset() { padSet = { size: 1, pos: {} }; savePad(); drawPadEdit(); },
+  padDone() { padEdit = false; savePad(); showPad(); if (paused) drawPause(); else showTitle(); },
   quit() { paused = false; goHome(kind === 'endless' ? undefined : stageNo); },
   next() { paused = false; goHome(); },
 };
@@ -1303,10 +1340,16 @@ function startMatch(i, type = 'main') {
 }
 function togglePause() {
   if (mode !== 'match' || result) return;
-  paused = !paused; clearInput(); if (paused) drawPause(); else ui.innerHTML = ''; showPad();
+  padEdit = false; paused = !paused; clearInput(); if (paused) drawPause(); else ui.innerHTML = ''; showPad();
+}
+function drawPadEdit() {
+  padEdit = true; clearInput(); applyPad(); showPad();
+  screen(`<div class="panel pads"><h3>ボタン配置</h3><p>ボタンを指で動かして、<br>好きな場所に置いてください</p>
+    <div class="row">${PAD_SIZES.map(([n], i) => `<button class="btn small ${i === padSet.size ? 'cur' : ''}" data-act="padSize" data-v="${i}">${n}</button>`).join('')}</div>
+    <div class="row"><button class="btn small" data-act="padReset">最初にもどす</button><button class="btn small main" data-act="padDone">できた</button></div></div>`, 'dim');
 }
 function drawPause() {
-  screen(`<div class="panel"><h3>ポーズ</h3>${helpHTML()}<div class="row"><button class="btn" data-act="quit">試合をやめる</button><button class="btn" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button><button class="btn main" data-act="resume">つづける</button></div></div>`, 'dim');
+  screen(`<div class="panel"><h3>ポーズ</h3>${helpHTML()}<div class="row"><button class="btn" data-act="quit">試合をやめる</button>${touchMode ? '<button class="btn" data-act="pad">ボタン配置</button>' : ''}<button class="btn" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button><button class="btn main" data-act="resume">つづける</button></div></div>`, 'dim');
 }
 function finish(winner) {
   if (kind !== 'main') { finishUra(winner); return; }
