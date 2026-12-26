@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>そらのビーチバレー</title>
-<meta name="claude:search" content="海辺で戦う2対2のビーチバレーゲーム。5種類の動物キャラから2人を選び、宮城県編と滋賀県編で全国制覇をめざす。1台で遊べる2人対戦もある。キーボードとタッチ操作に対応し、データは3つまで保存できる。">
+<meta name="claude:search" content="海辺で戦う2対2のビーチバレーゲーム。5種類の動物キャラから2人を選び、宮城県編と滋賀県編で全国制覇をめざす。1台でも、4けたのコードでつないだ2台でも、2人で対戦できる。キーボードとタッチ操作に対応し、データは3つまで保存できる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -97,6 +97,16 @@ input[type=text] { font:inherit; font-size:max(1em,16px); font-weight:700; borde
 .ed { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2em; line-height:1.45; border-top:1em solid var(--c); min-height:0; overflow:hidden; } .ed b { font-size:1.7em; color:var(--c); } .ed strong { font-size:1.2em; } .ed canvas { width:100%; flex:1; min-height:0; height:0; }
 .center { text-align:center; margin:.2em 0; } .btn.go { background:var(--sun); }
 
+.vs.mini .panel { display:flex; flex-direction:column; padding:.35em 1em .4em; line-height:1.35; } .vs.mini canvas { flex:1; min-height:0; height:0; }
+/* トーナメント表 */
+.bks { display:flex; gap:.8em; height:15.6em; margin:.55em 0 .6em; }
+.bk { position:relative; padding:.35em .5em .45em; display:flex; flex-direction:column; min-width:0; line-height:1.2; }
+.bkt { position:relative; height:1.5em; } .bkt b { font-size:1.05em; } .bkt span { position:absolute; bottom:-.1em; transform:translateX(-50%); font-size:.8em; font-weight:800; color:#7d879f; white-space:nowrap; } .bkt .win { color:#fff; background:#d8322c; border-radius:.5em; padding:.1em .6em; }
+.bk svg { flex:1; min-height:0; width:100%; display:block; overflow:visible; } .bk path { fill:none; stroke:#a3aec4; stroke-width:.17em; vector-effect:non-scaling-stroke; stroke-linejoin:round; } .bk path.r { stroke:#e0352b; stroke-width:.34em; }
+.bkn { display:flex; } .bkn > * { flex:1 1 0; min-width:0; margin:0 .1em; height:7.6em; border:.14em solid var(--ink); border-radius:.55em; background:#fff; padding:.35em 0 .25em; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+.bkn i { font-style:normal; font-weight:800; writing-mode:vertical-rl; text-orientation:upright; font-size:1.08em; line-height:1; letter-spacing:0; white-space:nowrap; flex:1; display:flex; align-items:center; } .bkn .mid { font-size:.95em; } .bkn .tiny { font-size:.72em; }
+.bkn small { font-size:.66em; font-weight:700; white-space:nowrap; } .bkn .me { background:#2f5fb3; color:#fff; } .bkn .wait { opacity:.45; } .bkn .now { background:var(--sun); } .bkn .beat { background:#e3e8f1; color:#5b6580; } .bkn .pick { outline:.22em solid var(--coral); } .bkn button:disabled { color:#8a94ab; border-color:#a3aec4; cursor:default; }
+
 /* タッチ操作 */
 #pad button { position:fixed; z-index:5; border:3px solid #fff; background:#1d2b4f88; color:#fff; font-weight:800; border-radius:50%; padding:0; line-height:1.2; touch-action:none; }
 #pad button.on { background:#fff; color:var(--ink); }
@@ -123,6 +133,9 @@ input[type=text] { font:inherit; font-size:max(1em,16px); font-weight:700; borde
 #vspad [data-k=special] { opacity:.5; } #vspad [data-k=special].ready { opacity:1; background:var(--sun); color:var(--ink); } #vspad button.on { background:#fff; color:var(--ink); }
 .vsset { display:grid; grid-template-columns:1fr 1fr; gap:1em; flex:1; min-height:0; margin:.7em 0; } .vsset > div { display:flex; flex-direction:column; min-height:0; border-top:.9em solid var(--c); padding:.5em .9em .8em; }
 .vsset h3 { color:var(--c); margin:0; } .vsset .two { display:grid; grid-template-columns:1fr 1fr; gap:.7em; flex:1; min-height:0; } .vsset .btn { display:flex; flex-direction:column; align-items:center; padding:.3em .4em; min-height:0; line-height:1.35; overflow:hidden; } .vsset canvas { flex:1; min-height:0; height:0; width:100%; }
+.code { font-size:5em; font-weight:900; letter-spacing:.18em; line-height:1.1; margin:.1em 0; text-indent:.18em; font-variant-numeric:tabular-nums; }
+.keypad { display:grid; grid-template-columns:repeat(6,1fr); gap:.5em; margin:.5em 0; } .keypad .btn { padding:.2em; font-size:1.35em; min-height:2.3em; }
+.ways { display:grid; grid-template-columns:1fr 1fr; gap:1.4em; flex:1; min-height:0; margin:1.2em 0; } .ways .btn { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.5em; line-height:1.5; } .ways b { font-size:1.7em; }
 #pauseBtn { position:fixed; z-index:6; top:calc(8px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); width:44px; height:44px; border-radius:50%; border:3px solid #fff; background:#1d2b4f99; color:#fff; font-weight:900; }
 body.vs #pauseBtn { right:auto; left:50%; margin-left:-22px; top:calc(62px + env(safe-area-inset-top)); opacity:.75; }
 #rotate { display:none; position:fixed; inset:0; z-index:20; background:#14305e; color:#fff; place-items:center; text-align:center; font-size:20px; font-weight:800; }
@@ -197,12 +210,12 @@ const LADDER = [
 ];
 // 相手校：[校名, 選手2人, ユニフォームの色相, 強さの微調整]
 const EDITIONS = {
-  miyagi: { name: '宮城県編', team: '仙台壱高', cup: '宮城県大会', color: '#2f5fb3', rivals: [
+  miyagi: { name: '宮城県編', team: '仙台壱高', cup: '宮城県大会', lead: '松島の海辺から、全国の頂点へ', color: '#2f5fb3', rivals: [
     ['利府高校', ['fuwari', 'gonzo'], 5], ['仙台三高', ['noppo', 'nagi'], 140], ['古川工業', ['pyun', 'pyun'], 45], ['仙台育英', ['gonzo', 'gonzo'], 280],
     ['仙台商業', ['fuwari', 'fuwari'], 95], ['東北高校', ['noppo', 'pyun'], 320], ['にこを', ['gonzo', 'noppo'], 0],
     ['日本航空', ['pyun', 'fuwari'], 25], ['松本国際', ['nagi', 'noppo'], 165], ['開智高校', ['nagi', 'pyun'], 340],
     ['東福岡高校', ['noppo', 'noppo'], 60], ['駿台学園', ['gonzo', 'fuwari'], 300], ['光泉高校', ['orca', 'pyun'], 168]] },
-  shiga: { name: '滋賀県編', team: '光泉高校', cup: '滋賀県大会', color: '#1c9680', rivals: [
+  shiga: { name: '滋賀県編', team: '光泉高校', cup: '滋賀県大会', lead: '琵琶湖のほとりから、全国の頂点へ', color: '#1c9680', rivals: [
     ['高島高校', ['fuwari', 'pyun'], 5], ['玉川高校', ['nagi', 'nagi'], 215], ['甲西高校', ['noppo', 'gonzo'], 45], ['伊吹高校', ['pyun', 'fuwari'], 280],
     ['比叡山高校', ['nagi', 'gonzo'], 95], ['近江高校', ['noppo', 'noppo'], 320], ['八幡商業', ['pyun', 'gonzo'], 245],
     ['雄物川高校', ['noppo', 'fuwari'], 25], ['高川学園', ['gonzo', 'gonzo'], 265], ['愛工大名電', ['pyun', 'pyun'], 340],
@@ -793,14 +806,25 @@ function limb(c, x1, y1, x2, y2, w, fill, bend = 0) {
     c.beginPath(); c.moveTo(x1 + o, y1 - o); c.quadraticCurveTo(mx + o, my - o, x2 + o, y2 - o); c.strokeStyle = col; c.lineWidth = ww; c.stroke();
   }
 }
-// 袖つきの腕：肩から手まで
-function arm(c, sx, sy, [ex, ey], w, skin, sleeve, hand) {
-  limb(c, sx, sy, ex, ey, w, skin);
-  if (hand !== 0) form(c, oval(ex, ey, w * 0.68, w * 0.62), hand || skin, [ex - w * .7, ey - w * .7, w * 1.4, w * 1.4], { lw: 2.1 });
-  if (sleeve) {
-    const x = sx + (ex - sx) * 0.36, y = sy + (ey - sy) * 0.36; limb(c, sx, sy, x, y, w + 4, sleeve);
-    const a = Math.atan2(ey - sy, ex - sx) + Math.PI / 2, r = w * 0.5 + 1; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x - Math.cos(a) * r, y - Math.sin(a) * r); c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.stroke();
+// 腕：肩 S から手 H まで、ひじ E を通ってなめらかに曲がる
+const along = (A, k) => { const u = 1 - k; return [u * u * A.S[0] + 2 * u * k * A.E[0] + k * k * A.H[0], u * u * A.S[1] + 2 * u * k * A.E[1] + k * k * A.H[1]]; };
+function tube(c, A, w, fill, to = 1) {
+  const pts = []; for (let i = 0; i <= 10; i++) pts.push(along(A, to * i / 10)); c.lineCap = c.lineJoin = 'round';
+  for (const [col, ww, o] of [[dusk(fill, 0.74), w + 4.6, 0], [dusk(fill, 0.2), w, 0], [fill, w * 0.72, w * 0.1], [lite(fill, 0.35), w * 0.2, w * 0.2]]) {
+    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x + o, y - o) : c.moveTo(x + o, y - o))); c.strokeStyle = col; c.lineWidth = ww; c.stroke();
   }
+}
+function sleeveArm(c, A, w, skin, sleeve) { // 袖つきの腕と丸い手
+  tube(c, A, w, skin); const [x, y] = A.H; form(c, oval(x, y, w * 0.7, w * 0.66), skin, [x - w * .7, y - w * .7, w * 1.4, w * 1.4], { lw: 2.1 });
+  tube(c, A, w + 3.5, sleeve, 0.42); const p = along(A, .4), q = along(A, .44), a = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, l = w * .5 + 1.2;
+  c.beginPath(); c.moveTo(p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l); c.lineTo(p[0] - Math.cos(a) * l, p[1] - Math.sin(a) * l); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.2; c.stroke();
+}
+function flipper(c, A, w0, w1, col) { // 根もとが太く、先へ細くなる平たい腕
+  const L = [], R = [];
+  for (let i = 0; i <= 12; i++) { const k = i / 12, [x, y] = along(A, k), [x2, y2] = along(A, k + .01), a = Math.atan2(y2 - y, x2 - x), w = (w0 + (w1 - w0) * k) * (.86 + .3 * Math.sin(Math.PI * k)) / 2; L.push([x + Math.sin(a) * w, y - Math.cos(a) * w]); R.unshift([x - Math.sin(a) * w, y + Math.cos(a) * w]); }
+  const p = new Path2D(), [hx, hy] = A.H, [px, py] = along(A, .97), d = Math.hypot(hx - px, hy - py) || 1, tx = hx + (hx - px) / d * w1 * .7, ty = hy + (hy - py) / d * w1 * .7;
+  L.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.quadraticCurveTo(tx + (L[12][0] - hx) * .8, ty + (L[12][1] - hy) * .8, tx, ty); p.quadraticCurveTo(tx + (R[0][0] - hx) * .8, ty + (R[0][1] - hy) * .8, R[0][0], R[0][1]); R.forEach(([x, y]) => p.lineTo(x, y)); p.closePath();
+  const xs = [...L, ...R].map(q => q[0]), ys = [...L, ...R].map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys); form(c, p, col, [x, y, Math.max(...xs) - x, Math.max(...ys) - y]);
 }
 let NUM_DIR = 1; // 左向きのときも背番号が裏返らないようにする
 function number(c, n, x, y, size, col = '#fff', edge = 'rgba(20,20,60,.55)') {
@@ -823,21 +847,28 @@ function eyes(c, x, y, gap, r, mood, t = 0, iris = '#6b3f1f') {
 }
 const blush = (c, x, y, r = 5) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,110,130,.6)'); g.addColorStop(1, 'rgba(255,110,130,0)'); blob(c, x, y, r, r * 0.8, g, 0, 0); };
 
-// 腕の先の位置（顔の向き = 右）
+// 腕の向き（度）と伸ばしぐあい：0 = 真下、90 = 前、180 = 真上。[うしろの腕, 前の腕]
 function armPose(pose, t, k) {
+  const s = Math.sin(t * 16), w = Math.sin(t * 14) * 9;
   switch (pose) {
-    case 'run': { const s = Math.sin(t * 16) * 16; return [[-22 + s, -34], [24 - s, -36]]; }
-    case 'jump': return [[-26, -88], [34, -86]];
-    case 'spike': { const a = -2.3 + (1 - k) * 2.6; return [[-30, -50], [12 + Math.cos(a) * 44, -58 + Math.sin(a) * 46]]; }
-    case 'toss': return [[-6, -112], [32, -110]];
-    case 'block': return [[2, -114], [34, -112]];
-    case 'receive': return [[36, -34], [40, -38]];
-    case 'dive': return [[40, -60], [46, -50]];
-    case 'win': { const b = Math.sin(t * 14) * 5; return [[-34, -90 + b], [38, -90 - b]]; }
-    case 'lose': return [[-24, -18], [24, -18]];
-    case 'down': return [[-34, -30], [34, -30]];
-    default: { const b = Math.sin(t * 3) * 1.6; return [[-28, -28 + b], [30, -29 + b]]; }
+    case 'run': return [[-14 - s * 42, .86], [18 - s * 42, .86]];
+    case 'jump': return [[-128, .82], [128, .82]];
+    case 'spike': return [[-62, .9], [73 + k * 142, 1]];
+    case 'toss': return [[-160, 1], [160, 1]];
+    case 'block': return [[-171, 1.12], [171, 1.12]];
+    case 'receive': return [[64, 2], [60, 1.06]];
+    case 'dive': return [[172, 1.1], [158, 1.1]];
+    case 'win': return [[-146 + w, 1], [146 - w, 1]];
+    case 'lose': return [[-9, .96], [9, .96]];
+    case 'down': return [[-58, .95], [58, .95]];
+    default: return [[-24 - Math.sin(t * 3) * 3, .93], [24 + Math.sin(t * 3) * 3, .93]];
   }
+}
+// 肩の位置と腕の長さ（low = 下ろした時、up = 上げた時）から、ひじと手の位置を出す
+function armOf([deg, ext], sx, sy, low, up) {
+  const a = deg * Math.PI / 180, high = clamp((0.15 - Math.cos(a)) / 0.95, 0, 1), L = (low + (up - low) * high) * Math.min(ext, 1.12) + (ext > 1.5 ? Math.abs(sx) * 1.7 : 0);
+  const H = [sx + Math.sin(a) * L, sy + Math.cos(a) * L], side = deg < 0 ? -1 : 1, bow = L * (ext < 1 ? .2 : .06);
+  return { S: [sx, sy], E: [sx + Math.sin(a) * L * .5 + Math.cos(a) * bow * side, sy + Math.cos(a) * L * .5 - Math.sin(a) * bow * side], H, a };
 }
 
 // シーズー：垂れ耳の長い毛、鼻から額への白いすじ、ひげ、頭のちょんまげ。P は配色
@@ -852,13 +883,14 @@ function dogBody(c, t, a, m, step, P, U) {
     limb(c, x, -18, x + s, -7, 12.5, P.W); form(c, oval(x + s + 2.5, -4.6, 9.6, 5.8), P.W, [x + s - 7, -10, 19, 11], { lw: 2.2 });
     line(c, `M${x + s + 5} -5.5 l1 3.4 M${x + s + 8.6} -6 l.6 3`, dusk(P.W, 0.5), 1.4);
   }
-  arm(c, -16, -46, a[0], 10.5, dusk(P.W, 0.1), dusk(U, 0.15));
+  sleeveArm(c, armOf(a[0], -18, -48, 27, 61), 9.5, dusk(P.W, 0.1), dusk(U, 0.15));
   // 体操パンツとユニフォーム
   form(c, 'M-20 -32 C-22 -24 -22 -18 -20 -13 L-3 -12 L0 -18 L3 -12 L20 -13 C22 -18 22 -24 20 -32Z', '#2b3563', [-22, -34, 44, 24]);
   form(c, 'M-13 -57 C-23 -52 -25 -38 -23 -25 C-10 -21 10 -21 23 -25 C25 -38 23 -52 13 -57Z', U, [-25, -58, 50, 36], { in() {
     c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-26, -58); c.quadraticCurveTo(-15, -42, -19, -20); c.lineTo(-30, -20); c.fill(); c.beginPath(); c.moveTo(26, -58); c.quadraticCurveTo(15, -42, 19, -20); c.lineTo(30, -20); c.fill();
     c.fillStyle = 'rgba(20,16,60,.25)'; c.beginPath(); c.ellipse(2, -57, 27, 11, 0, 0, TAU); c.fill(); } });
-  number(c, P.n, 1, -35, 16);
+  number(c, P.n, 0, -35, 16);
+  sleeveArm(c, armOf(a[1], 19, -48, 27, 61), 9.5, P.W, U); // 頭と耳のうしろから出る
   // ちょんまげ
   form(c, 'M-2 -97 C-9 -103 -21 -103 -24 -112 C-18 -110 -16 -111 -14 -114 C-15 -119 -13 -123 -9 -125 C-9 -121 -7 -119 -4 -118 C-3 -123 1 -127 6 -128 C5 -124 6 -121 9 -119 C13 -121 18 -121 22 -118 C18 -117 17 -114 17 -111 C21 -110 24 -108 26 -105 C19 -104 11 -103 6 -97Z', P.B, [-24, -128, 50, 34]);
   line(c, 'M0 -100 C-4 -107 -10 -109 -15 -109 M2 -101 C1 -109 1 -114 3 -119 M4 -100 C8 -108 13 -110 17 -109', dusk(P.B, 0.42), 1.5);
@@ -885,7 +917,6 @@ function dogBody(c, t, a, m, step, P, U) {
   // リボン
   for (const s of [-1, 1]) { c.save(); c.translate(3, -98); c.scale(s, 1); form(c, 'M1 0 C5 -8 13 -11 17 -8 C19 -3 19 4 16 8 C11 9 5 6 1 0Z', P.R, [0, -10, 19, 19], { lw: 2 }); line(c, 'M4 0 C8 -2 11 -3 13 -3 M5 2 C8 3 10 3 12 4', dusk(P.R, .35), 1.3); c.restore(); }
   form(c, oval(3, -98, 4.3, 4.6), lite(P.R, .15), [-1, -103, 9, 9], { lw: 1.8 });
-  arm(c, 16, -46, a[1], 10.5, P.W, U);
 }
 
 const BODY = {
@@ -897,12 +928,13 @@ const BODY = {
     for (const s of [-1, 1]) for (const [x, k, q] of [[12, 13, -1], [20, 25, 1], [27, 38, -1]]) {
       const f = step * q * 0.35, X = s * k + f; limb(c, s * x, -26, s * (k + 5) + f * .5, -17, 7, D); limb(c, s * (k + 5) + f * .5, -17, X, -2.5, 5, D);
     }
-    const claw = (x, y, sx) => { // ハサミ：口の間は何も描かない
-      c.save(); c.translate(x, y); c.scale(sx, 1);
+    const claw = ({ H: [x, y], a }, sx) => { // ハサミ：口の間は何も描かない。腕を上げると上を向く
+      c.save(); c.translate(x, y); c.scale(sx, 1); c.rotate(-clamp(Math.abs(a) - 1.2, 0, 1.25));
       form(c, 'M-15 -3 C-17 -14 -4 -22 9 -20 C20 -19 27 -12 29 -3 C25 -6 22 -7 19 -7 L17 -4 L14 -7 L11 -3 L8 -5 C5 -4 3 -2 2 0 C4 2 7 3 9 3 L11 1 L14 4 L17 2 C20 3 24 3 27 2 C24 11 14 17 4 16 C-7 16 -15 8 -15 -3Z', '#f25c40', [-16, -22, 45, 38]);
       line(c, 'M-6 -11 C-1 -16 8 -16 14 -14', '#ffb39a', 3); blob(c, -7, -5, 1.6, 1.6, dusk(R, .3), 0, 0); blob(c, -4, 6, 1.6, 1.6, dusk(R, .3), 0, 0); blob(c, -9, 2, 1.2, 1.2, dusk(R, .3), 0, 0); c.restore();
     };
-    limb(c, -28, -44, a[0][0] - 4, a[0][1], 9, D); claw(a[0][0] - 8, a[0][1], -1);
+    const A0 = armOf([a[0][0] * (Math.abs(a[0][0]) < 40 ? 2.4 : 1), a[0][1]], -32, -45, 17, 42), A1 = armOf([a[1][0] * (Math.abs(a[1][0]) < 40 ? 2.4 : 1), a[1][1]], 36, -45, 17, 42);
+    tube(c, A0, 9, D); tube(c, A1, 9, D); claw(A0, A0.H[0] > 0 ? 1 : -1);
     for (const s of [-1, 1]) limb(c, 2 + s * 12, -60, 2 + s * 13, -80, 5.5, R);
     // 甲羅
     form(c, 'M-40 -44 L-46 -50 L-38 -52 L-40 -59 L-31 -59 C-22 -68 -10 -70 2 -70 C14 -70 26 -67 34 -59 L43 -59 L41 -52 L49 -50 L43 -44 C44 -30 25 -17 2 -17 C-21 -17 -41 -30 -40 -44Z', R, [-44, -72, 92, 56]);
@@ -919,7 +951,7 @@ const BODY = {
     for (const s of [-1, 1]) form(c, oval(2 + s * 13, -86, 10, 11), '#ffffff', [-8 + s * 13, -97, 20, 22], { k: .55, line: dusk(R, .7) });
     eyes(c, 3.5, -85.5, 12.5, 4.7, m, t, '#8a3b12');
     form(c, 'M-24 -103 C-18 -105 -9 -101 -3 -96 L-5 -91 C-11 -94 -18 -97 -24 -97Z', '#5a1a20', [-24, -104, 21, 13], { lw: 1 }); form(c, 'M28 -103 C22 -105 13 -101 7 -96 L9 -91 C15 -94 22 -97 28 -97Z', '#5a1a20', [7, -104, 21, 13], { lw: 1 });
-    limb(c, 30, -44, a[1][0] + 2, a[1][1], 9, D); claw(a[1][0] + 8, a[1][1], 1);
+    claw(A1, 1);
   },
 
   fuwari(c, t, a, m, step, U) {
@@ -931,7 +963,7 @@ const BODY = {
     };
     const P2x = (x, w, w1, w2, y2) => { const p = new Path2D(); p.moveTo(x - w, -50); p.bezierCurveTo(x - w + w1, -34, x - w * .7 + w1, -20, x + w2 - 1, y2); p.quadraticCurveTo(x + w2 + 1.5, y2 + 3, x + w2 + 3, y2 - 1); p.bezierCurveTo(x + w * .9 + w1, -18, x + w + w1, -34, x + w, -50); p.closePath(); return p; };
     for (const i of [-2, 2, -1, 1, 0]) leg(i * 10.5, i, 4.6, i % 2 ? '#c6a4f2' : K);
-    limb(c, -20, -52, a[0][0], a[0][1], 7, K, -7); form(c, oval(a[0][0], a[0][1], 5.5, 5), K, [a[0][0] - 6, a[0][1] - 6, 12, 12], { lw: 1.9 });
+    for (const [q, x] of [[a[0], -29], [a[1], 31]]) { const A = armOf(q, x, -53, 29, 58); tube(c, A, 7, K); form(c, oval(...A.H, 5.6, 5.2), K, [A.H[0] - 6, A.H[1] - 6, 12, 12], { lw: 1.9 }); } // かさのふちの下から出る
     // かさ
     const bell = 'M-37 -52 C-42 -92 -24 -113 1 -113 C26 -113 44 -92 39 -52 C36 -45 29 -45 26 -51 C23 -43 14 -43 11 -50 C8 -42 -5 -42 -8 -50 C-11 -43 -21 -43 -24 -51 C-27 -45 -34 -45 -37 -52Z';
     c.save(); c.globalAlpha *= .95;
@@ -946,15 +978,13 @@ const BODY = {
     eyes(c, 7, -70, 13, 5.8, m, t, '#7a3fc0'); blush(c, -13, -60, 6); blush(c, 27, -60, 6);
     if (m !== 'lose') for (const s of [-1, 1]) line(c, `M${7 + s * 19} -74 l${s * 4} -2.5 M${7 + s * 18.5} -77 l${s * 3} -3.5`, '#3b2660', 1.7);
     if (m === 'lose') line(c, 'M3 -56 C5 -60 9 -60 11 -56', '#5a2a70', 2); else form(c, m === 'win' ? 'M1 -62 C5 -60 9 -60 13 -62 C13 -52 1 -52 1 -62Z' : 'M3 -61 C6 -59.5 8 -59.5 11 -61 C11 -55 3 -55 3 -61Z', '#d9487c', [1, -62, 12, 9], { lw: 1.6 });
-    limb(c, 22, -52, a[1][0], a[1][1], 7, K, 7); form(c, oval(a[1][0], a[1][1], 5.5, 5), K, [a[1][0] - 6, a[1][1] - 6, 12, 12], { lw: 1.9 });
   },
 
   pyun(c, t, a, m, step, U) {
     const B = '#2c5fc4', O = '#ffa62b';
     for (const [x, s] of [[-10, step], [11, -step]]) { form(c, `M${x + s - 8} -9 C${x + s - 12} -3 ${x + s - 11} 0 ${x + s - 7} 0 L${x + s + 12} 0 C${x + s + 15} -2 ${x + s + 9} -9 ${x + s + 4} -10Z`, O, [x + s - 12, -10, 26, 11], { lw: 2 }); line(c, `M${x + s + 1} -5 l2 4 M${x + s + 6} -5 l2.5 3.5`, dusk(O, .45), 1.4); }
     form(c, 'M-20 -20 L-34 -9 L-17 -11Z', dusk(B, .25), [-34, -20, 18, 12], { lw: 2 });
-    const wing = ([ex, ey], sx, col) => { limb(c, sx, -52, ex, ey, 10, col); form(c, oval(ex, ey, 7, 6), col, [ex - 7, ey - 6, 14, 12], { lw: 2 }); };
-    wing(a[0], -20, dusk(B, .25));
+    flipper(c, armOf(a[0], -25, -58, 31, 42), 13, 8, dusk(B, .25));
     // 体
     form(c, 'M1 -108 C30 -108 31 -80 28 -60 C32 -40 31 -20 22 -10 C12 -3 -12 -3 -22 -10 C-31 -20 -32 -40 -28 -60 C-31 -80 -28 -108 1 -108Z', B, [-31, -108, 62, 104], { in() {
       const g = c.createLinearGradient(0, -60, 0, -6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfdcf2'); c.fillStyle = g; c.fill(P2('M4 -56 C22 -56 26 -36 23 -20 C20 -8 -10 -7 -14 -18 C-19 -34 -14 -56 4 -56Z'));
@@ -972,18 +1002,19 @@ const BODY = {
     // くちばし
     if (m === 'win') form(c, 'M5 -66 C12 -64 24 -64 31 -67 C26 -54 10 -53 5 -66Z', '#d9483c', [5, -67, 26, 13], { lw: 1.8 });
     form(c, 'M4 -70 C10 -75 18 -75 23 -72 C30 -71 36 -68 38 -64 C28 -62 12 -60 4 -64Z', O, [4, -75, 34, 14], { lw: 2.1 }); line(c, 'M5 -66 C16 -64 27 -65 36 -64.5', dusk(O, .5), 1.5); blush(c, -8, -66, 5);
-    wing(a[1], 20, B);
+    flipper(c, armOf(a[1], 26, -58, 31, 42), 13, 8, B);
   },
 
   noppo(c, t, a, m, step, U) {
     const Wh = '#fbfbff', O = '#ff9a2e';
     for (const [x, s] of [[-9, step], [9, -step]]) { limb(c, x, -26, x + s, -5, 5, O); form(c, `M${x + s - 4} -7 L${x + s - 8} 0 L${x + s + 13} 0 C${x + s + 12} -4 ${x + s + 6} -7 ${x + s + 2} -8Z`, O, [x + s - 8, -8, 21, 9], { lw: 1.9 }); }
-    const wing = ([ex, ey], sx, col) => { // 先に羽のある翼
-      const an = Math.atan2(ey + 46, ex - sx); limb(c, sx, -46, ex, ey, 12, col);
-      c.save(); c.translate(ex, ey); c.rotate(an); for (const [r, l] of [[.5, 11], [-.5, 11], [0, 14]]) { c.save(); c.rotate(r); form(c, oval(l * .5, 0, l * .62, 3.8), r ? '#5b6787' : '#6d7a9c', [-2, -4, l, 8], { lw: 1.7 }); c.restore(); } form(c, oval(0, 0, 6.5, 6.2), col, [-7, -7, 14, 14], { lw: 0 }); c.restore();
+    const wing = (A, col) => { // 先に黒い羽のある翼
+      const [x, y] = along(A, .8), [hx, hy] = A.H; c.save(); c.translate(x, y); c.rotate(Math.atan2(hy - y, hx - x));
+      for (const [q, l] of [[.42, 14], [-.42, 14], [.14, 18], [-.14, 18]]) { c.save(); c.rotate(q); form(c, oval(l * .55, 0, l * .62, 3.4), '#5b6787', [-2, -4, l * 1.2, 8], { lw: 1.7 }); c.restore(); } c.restore();
+      flipper(c, A, 15, 10, col);
     };
     form(c, 'M-20 -44 C-32 -44 -39 -39 -43 -32 L-34 -32 L-39 -26 L-29 -27 C-26 -24 -22 -24 -18 -26Z', dusk(Wh, .12), [-43, -46, 26, 22]);
-    wing(a[0], -16, dusk(Wh, .16));
+    wing(armOf(a[0], -17, -48, 25, 50), dusk(Wh, .16));
     form(c, 'M-24 -36 C-26 -52 -12 -60 2 -59 C18 -59 27 -48 25 -34 C23 -22 12 -17 -1 -17 C-14 -17 -23 -24 -24 -36Z', Wh, [-26, -60, 52, 44]);
     form(c, 'M-20 -50 C-10 -45 12 -45 22 -50 C28 -42 27 -32 23 -26 C10 -20 -10 -20 -22 -27 C-27 -35 -26 -44 -20 -50Z', U, [-26, -51, 53, 30], { in() { c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-30, -54); c.quadraticCurveTo(-14, -40, -22, -18); c.lineTo(-34, -18); c.fill(); } });
     number(c, '5', 2, -35, 16);
@@ -995,7 +1026,7 @@ const BODY = {
     form(c, `M15 -93 C30 -90 46 -90 60 -89 C56 ${-72 + open} 36 ${-62 + open} 21 ${-70 + open} C14 ${-74 + open} 12 -84 15 -93Z`, O, [12, -94, 48, 30], { in() { line(c, `M22 -86 C28 ${-76 + open} 38 ${-74 + open} 46 -84 M20 -80 C26 ${-70 + open} 36 ${-68 + open} 44 -76`, 'rgba(190,70,20,.4)', 1.7); } });
     form(c, 'M14 -100 C28 -102 48 -97 62 -91 C64 -88 62 -85 59 -86 C44 -90 28 -89 14 -90Z', '#ffc04a', [14, -102, 50, 17]); line(c, 'M20 -97 C32 -97 44 -94 53 -91', '#fff0c0', 1.8);
     eyes(c, 7, -99, 6, 4, m, t, '#1f6f8a'); blush(c, 4, -89, 5);
-    wing(a[1], 16, Wh);
+    wing(armOf(a[1], 21, -47, 25, 50), Wh);
   },
 
   orca(c, t, a, m, step, U) {
@@ -1004,7 +1035,7 @@ const BODY = {
     form(c, `M-22 -70 C-40 -52 ${-48 + flap} -28 ${-46 + flap} -6 C-34 -10 -26 -6 -16 -10 L18 -10 L24 -66Z`, '#b3223f', [-50, -72, 74, 66]); line(c, `M-30 -52 C-36 -36 ${-38 + flap} -22 ${-36 + flap} -11`, dusk('#b3223f', .4), 1.8);
     limb(c, -22, -24, -42, -16 + flap * .6, 11, K); form(c, `M-40 ${-20 + flap * .6} C-48 -32 -58 -36 -64 -34 C-60 -26 -58 -22 -54 ${-16 + flap * .6} C-60 -10 -62 -4 -60 2 C-52 0 -44 -6 -38 ${-12 + flap * .6}Z`, K, [-64, -36, 28, 38]);
     for (const [x, s] of [[-12, step], [14, -step]]) form(c, oval(x + s, -6, 12, 7), K, [x + s - 12, -13, 24, 14]);
-    limb(c, -26, -56, a[0][0] - 2, a[0][1] - 4, 14, dusk(K, .2)); 
+    flipper(c, armOf(a[0], -30, -60, 33, 48), 18, 10, dusk(K, .2));
     form(c, 'M-24 -78 C-36 -80 -48 -90 -53 -101 C-40 -101 -26 -97 -16 -90Z', K, [-53, -102, 38, 24]);
     form(c, 'M3 -104 C28 -104 40 -80 38 -52 C38 -24 26 -6 3 -6 C-22 -6 -35 -24 -34 -52 C-36 -80 -22 -104 3 -104Z', K, [-36, -104, 75, 98], { in() {
       const g = c.createLinearGradient(0, -60, 0, -6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#c9d5ea'); c.fillStyle = g; c.fill(P2('M8 -62 C26 -64 42 -58 40 -44 C36 -24 28 -8 8 -6 C-8 -6 -14 -20 -13 -34 C-12 -50 -4 -61 8 -62Z'));
@@ -1017,7 +1048,7 @@ const BODY = {
     if (m === 'lose') line(c, 'M4 -54 C9 -59 15 -59 20 -54', '#2a3350', 2.4); else form(c, 'M-3 -59 C6 -54 18 -54 28 -60 C25 -46 4 -45 -3 -59Z', '#8c2338', [-3, -60, 31, 14], { lw: 2, in() { c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-1 + i * 5, -61); c.lineTo(4 + i * 5, -61); c.lineTo(1.5 + i * 5, -52.5); c.fill(); } } });
     // 王冠
     form(c, 'M-17 -98 L-22 -120 L-10 -111 L3 -127 L16 -111 L28 -120 L23 -98 C10 -93 -4 -93 -17 -98Z', G, [-22, -127, 50, 32]); line(c, 'M-17 -102 C-4 -97 10 -97 23.5 -102', dusk(G, .4), 1.8); blob(c, 3, -105, 4, 4.5, '#ff4d6a', 0, 1.5); blob(c, 2, -106.5, 1.2, 1.2, '#fff', 0, 0); for (const [x, y] of [[-22, -120], [3, -127], [28, -120]]) blob(c, x, y, 3, 3, '#fff3b8', 0, 1.5);
-    limb(c, 28, -56, a[1][0] + 2, a[1][1] - 4, 14, K);
+    flipper(c, armOf(a[1], 35, -60, 33, 48), 18, 10, K);
   },
 };
 
@@ -1242,6 +1273,126 @@ const Sound = {
 };
 </script>
 <script>
+// 2台での対戦：4けたのコードでつなぐ。
+// つなぐ時の合図だけ公開の中継（MQTT）を通し、試合中のデータは WebRTC で2台が直接やりとりする。
+// 合図には通信先の情報が入るので、その場で作った鍵で暗号化して、2台のほかには読めないようにする。
+const Net = (() => {
+  const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], topic = s => 'sora-volley/7q2m/' + s;
+  const wait = (ms, msg) => new Promise((_, no) => setTimeout(() => no(new Error(msg)), ms));
+  let pc = null, chan = {}, socks = [], hear = {}, timer = 0, last = 0, session = 0;
+  const N = { role: '', open: false, onopen() {}, onmsg() {}, onlost() {}, host, join, send, close, alive() { last = Date.now(); } };
+
+  // ---- 中継（MQTT 3.1.1 の必要な部分だけ） ----
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const packet = (head, body) => { const len = []; let n = body.length; do { len.push((n % 128) | (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return new Uint8Array([head, ...len, ...body]); };
+  function connect(url) {
+    return new Promise((ok, no) => {
+      const ws = new WebSocket(url, 'mqtt'); ws.binaryType = 'arraybuffer'; let buf = [];
+      ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('sv' + rnd(14))]));
+      ws.onerror = ws.onclose = () => { clearInterval(ws.ping); no(new Error('relay')); };
+      ws.onmessage = m => {
+        buf.push(...new Uint8Array(m.data));
+        for (;;) {
+          let n = 0, i = 1, k = 1; for (; i < 5; i++, k *= 128) { if (i >= buf.length) return; n += (buf[i] & 127) * k; if (buf[i] < 128) break; }
+          if (buf.length < i + 1 + n) return;
+          const type = buf[0] >> 4, b = buf.slice(i + 1, i + 1 + n); buf = buf.slice(i + 1 + n);
+          if (type === 2) { if (b[1]) { no(new Error('relay')); return; } ws.ping = setInterval(() => ws.readyState === 1 && ws.send(new Uint8Array([0xc0, 0])), 25000); }
+          if (type === 2) { ws.live = true; for (const t in hear) subscribe(ws, t); }
+          if (type === 9) ok();
+          if (type === 3) { const l = b[0] * 256 + b[1], t = dec.decode(new Uint8Array(b.slice(2, 2 + l))); if (hear[t]) { try { hear[t](JSON.parse(dec.decode(new Uint8Array(b.slice(2 + l))))); } catch (_) {} } }
+        }
+      };
+      socks.push(ws);
+    });
+  }
+  const subscribe = (ws, t) => ws.send(packet(0x82, [0, 1, ...str(t), 0]));
+  function listen(t, fn) { hear[t] = fn; return Promise.race([Promise.any(RELAYS.map(connect)).then(() => new Promise(q => setTimeout(q, 400))), wait(9000, 'relay')]).catch(() => { throw new Error('relay'); }); }
+  function post(t, o) { const p = packet(0x30, [...str(t), ...enc.encode(JSON.stringify(o))]); for (const ws of socks) if (ws.live && ws.readyState === 1) ws.send(p); }
+  const deaf = () => { socks.forEach(w => { clearInterval(w.ping); w.onclose = w.onerror = w.onmessage = null; w.close(); }); socks = []; hear = {}; };
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => (v % 36).toString(36)).join('');
+  // ---- 暗号 ----
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = (globalThis.crypto || {}).subtle, EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const keys = async () => { const k = await S.generateKey(EC, false, ['deriveKey']); return { k, pub: b64(await S.exportKey('raw', k.publicKey)) }; };
+  const shared = async (mine, pub) => S.deriveKey({ name: 'ECDH', public: await S.importKey('raw', un64(pub), EC, false, []) }, mine.k.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const lock = async (key, text) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return [b64(iv), b64(await S.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text)))]; };
+  const unlock = async (key, [iv, d]) => dec.decode(await S.decrypt({ name: 'AES-GCM', iv: un64(iv) }, key, un64(d)));
+
+  function peer(id) {
+    if (pc) pc.close();
+    const p = pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); chan = {};
+    p.onconnectionstatechange = () => { if (p === pc && N.open && p.connectionState === 'failed') lost('切断'); };
+    p.ondatachannel = e => wire(e.channel, id);
+    return p;
+  }
+  function wire(ch, id) {
+    chan[ch.label] = ch;
+    ch.onmessage = m => { if (id !== session) return; last = Date.now(); let d; try { d = JSON.parse(m.data); } catch (_) { return; }
+      if (d.t === 'bye') lost('退出'); else if (d.t !== 'hb') N.onmsg(d); };
+    ch.onclose = () => { if (id === session && N.open) lost('切断'); };
+    const ready = () => { if (id !== session || N.open || !(chan.r && chan.u) || chan.r.readyState !== 'open' || chan.u.readyState !== 'open') return;
+      N.open = true; last = Date.now(); deaf(); N.onopen();
+      timer = setInterval(() => { send({ t: 'hb' }); if (Date.now() - last > (N.patient && N.patient() ? 60000 : 9000)) lost('切断'); }, 1000); };
+    ch.onopen = ready; ready();
+  }
+  // 通信経路の候補が集まるのを待って、1通にまとめる
+  async function gathered(p) {
+    if (p.iceGatheringState !== 'complete') await Promise.race([new Promise(ok => { p.onicegatheringstatechange = () => p.iceGatheringState === 'complete' && ok(); }), new Promise(ok => setTimeout(ok, 2500))]);
+    return p.localDescription.sdp.split('\r\n').filter(l => !/^a=candidate:.* tcp /i.test(l)).join('\n');
+  }
+  const full = s => s.split('\n').join('\r\n');
+
+  // 流れ：相手→「hi＋公開鍵」、自分→「yo＋公開鍵」、相手→暗号化した offer、自分→暗号化した answer
+  async function host(oncode) {
+    close(); const id = session; N.role = 'host';
+    const code = String(1000 + Math.floor(Math.random() * 9000)), mine = await keys(); let g = null;
+    await listen(topic(code), async d => {
+      if (id !== session || N.open || !/^[a-z0-9]{12}$/.test(d.from)) return;
+      const reply = o => post(topic(d.from), o);
+      if (d.k === 'hi') {
+        if (g && g.from !== d.from && Date.now() - g.at < 20000) return; // 先に来た人とつなぐ
+        if (!g || g.from !== d.from) g = { from: d.from, at: Date.now(), key: shared(mine, d.pub) };
+        reply({ k: 'yo', pub: mine.pub });
+      } else if (d.k === 'offer' && g && g.from === d.from) {
+        if (!g.answer) g.answer = (async () => {
+          const p = peer(id); await p.setRemoteDescription({ type: 'offer', sdp: full(await unlock(await g.key, d.box)) }); await p.setLocalDescription(await p.createAnswer());
+          return { k: 'answer', box: await lock(await g.key, await gathered(p)) };
+        })();
+        try { reply(await g.answer); } catch (_) { g = null; }
+      }
+    });
+    if (id === session) oncode(code);
+  }
+  async function join(code) {
+    close(); const id = session; N.role = 'guest';
+    const from = rnd(12), mine = await keys(), gone = () => id !== session; let host = null, key = null, answered = false;
+    await listen(topic(from), async d => {
+      if (d.k === 'yo' && !host) host = d.pub;
+      else if (d.k === 'answer' && !answered && key) { answered = true; try { await pc.setRemoteDescription({ type: 'answer', sdp: full(await unlock(key, d.box)) }); } catch (_) { answered = false; } }
+    });
+    const retry = async (msg, done, times, err) => { for (let i = 0; i < times * 10; i++) { if (gone() || done()) return; if (i % 20 === 0) post(topic(code), msg); await new Promise(q => setTimeout(q, 100)); } throw new Error(err); };
+    await retry({ k: 'hi', from, pub: mine.pub }, () => host, 10, 'nocode'); if (gone()) return;
+    key = await shared(mine, host); const p = peer(id);
+    wire(p.createDataChannel('r'), id); wire(p.createDataChannel('u', { ordered: false, maxRetransmits: 0 }), id);
+    await p.setLocalDescription(await p.createOffer()); const box = await lock(key, await gathered(p)); if (gone()) return;
+    await retry({ k: 'offer', from, box }, () => answered || N.open, 12, 'nopath');
+    for (let i = 0; i < 60 && !N.open && !gone(); i++) await new Promise(q => setTimeout(q, 250));
+    if (!gone() && !N.open) throw new Error('nopath');
+  }
+  function send(o, fast) {
+    const ch = fast ? chan.u : chan.r; if (!ch || ch.readyState !== 'open' || (fast && ch.bufferedAmount > 20000)) return;
+    try { ch.send(JSON.stringify(o)); } catch (_) {}
+  }
+  function lost(why) { if (!N.open) return; close(true); N.onlost(why); }
+  function close(quiet) {
+    if (N.open && !quiet) send({ t: 'bye' });
+    session++; N.open = false; N.role = ''; clearInterval(timer); deaf();
+    const p = pc; pc = null; chan = {}; if (p) setTimeout(() => p.close(), 300);
+  }
+  return N;
+})();
+</script>
+<script>
 // 画面の切り替え・セーブ・入力・試合の表示
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1271,13 +1422,13 @@ function validSave(s) {
   // 編ごとの進みぐあい（校名・勝ち上がり・特訓）。以前のデータは宮城県編として引きつぐ
   const ed = EDITIONS[s.ed] ? s.ed : 'miyagi';
   const part = (q, e) => { const b = {}; for (const k of BOOST_KEYS) b[k] = n(q.boosts && q.boosts[k], boostMax({ stage: n(q.stage, LAST) }));
-    return { name: !q.name || q.name === 'なぎさ団' ? EDITIONS[e].team : String(q.name).slice(0, 8), stage: n(q.stage, LAST), boosts: b, pts: n(q.pts, 99) }; };
+    return { name: !q.name || q.name === 'なぎさ団' ? EDITIONS[e].team : String(q.name).slice(0, 8), stage: n(q.stage, LAST), boosts: b, pts: n(q.pts, 99), seen: n(q.seen, LAST) }; }; // seen: 決勝の相手を知っているか
   return { ed, ...part(s, ed), alt: s.alt ? part(s.alt, otherEd(ed)) : null, team, ura, wins: n(s.wins, 1e6), losses: n(s.losses, 1e6), at: +s.at || 0 };
 }
-const freshPart = ed => ({ name: EDITIONS[ed].team, stage: 0, boosts: { power: 0, jump: 0, speed: 0, tech: 0 }, pts: 0 });
+const freshPart = ed => ({ name: EDITIONS[ed].team, stage: 0, boosts: { power: 0, jump: 0, speed: 0, tech: 0 }, pts: 0, seen: 0 });
 function switchEdition() { // もう一方の編へ。進みぐあいは編ごとに残る
-  const { name, stage, boosts, pts } = save, ed = otherEd(save.ed);
-  Object.assign(save, save.alt || freshPart(ed), { ed, alt: { name, stage, boosts, pts } }); setEdition(ed); persist();
+  const { name, stage, boosts, pts, seen } = save, ed = otherEd(save.ed);
+  Object.assign(save, save.alt || freshPart(ed), { ed, alt: { name, stage, boosts, pts, seen } }); setEdition(ed); persist();
 }
 function persist() {
   if (save) { save.at = Date.now(); memory[slot] = save; }
@@ -1315,7 +1466,7 @@ ui.addEventListener('keydown', e => { if (e.target.id === 'teamName' && e.key ==
 addEventListener('keyup', e => { const v = VS_KEYS[e.code]; if (v) vsHeld[v[0]][v[1]] = false; const k = KEYS[e.code]; if (k) held[k] = false; });
 function clearInput() { moveTouch.clear(); for (const o of [...vsHeld, ...vsPressed]) for (const k in o) o[k] = false; document.querySelectorAll('#vspad .on').forEach(b => b.classList.remove('on')); for (const k in held) held[k] = false; for (const k in pressed) pressed[k] = false; document.querySelectorAll('#pad .on').forEach(b => b.classList.remove('on')); }
 addEventListener('blur', clearInput);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); if (mode === 'match' && !paused) togglePause(); Sound.music(false); } else Sound.music(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); if (mode === 'match' && !paused) togglePause(); Sound.music(false); } else { Net.alive(); Sound.music(true); } });
 addEventListener('pointerdown', e => {
   Sound.unlock();
   if (e.pointerType === 'touch' && !touchMode) { touchMode = true; showPad(); }
@@ -1417,6 +1568,7 @@ function paintPortraits() {
       const x = w * (i + 1) / (ids.length + 1), o = { t: clock + i, dir: cv.dataset.flip ? -1 : 1, scale: s, pose: cv.dataset.pose || 'idle', tint: +tint, uni };
       tint ? drawTinted(c, id, x, h - 8 * s, o) : drawChar(c, id, x, h - 8 * s, o);
     });
+    if (cv.dataset.dark) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#232b4d'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; } // 影だけ見せる
   });
 }
 const statBars = id => Object.entries(CHARS[id].stats).map(([k, v]) => `<div class="st"><span>${STAT_LABEL[k]}</span><i><u style="width:${v * 20}%"></u></i></div>`).join('');
@@ -1434,7 +1586,7 @@ let pick = [], creating = false, newEd = 'miyagi';
 function showEditions() {
   mode = 'select';
   screen(`<div class="bar"><h2>どちらの大会に出る？</h2><button class="btn small" data-act="title">もどる</button></div>
-    <div class="eds">${Object.entries(EDITIONS).map(([k, E]) => `<button class="btn ed" style="--c:${E.color}" data-act="edition" data-v="${k}"><b>${E.name}</b><span>主人公：<strong>${E.team}</strong></span>${portrait(k === 'miyagi' ? 'nagi,gonzo' : 'pyun,fuwari', `data-uni="${E.color}"`)}<small>県大会の決勝：${E.stages[REGIONAL_COUNT - 1].team}<br>全国大会の決勝：${E.stages[LAST - 1].team}</small></button>`).join('')}</div>
+    <div class="eds">${Object.entries(EDITIONS).map(([k, E]) => `<button class="btn ed" style="--c:${E.color}" data-act="edition" data-v="${k}"><b>${E.name}</b><span>主人公：<strong>${E.team}</strong></span>${portrait(k === 'miyagi' ? 'nagi,noppo' : 'pyun,fuwari', `data-uni="${E.color}"`)}<small>${E.lead}</small></button>`).join('')}</div>
     <p class="cup center">もう一方の大会にも、あとからいつでも行けます</p>`);
 }
 function showSelect(isNew) {
@@ -1454,24 +1606,108 @@ function drawSelect(name) {
 const vs = { teams: [['nagi', 'gonzo'], ['pyun', 'fuwari']], to: 7, rule: '' };
 const vsRoster = () => [...PLAYABLE, ...['orca', 'kage'].filter(id => memory.some(s => s && roster(s).includes(id)))];
 const VS_SIDE = [{ name: '1P', color: '#2f5fb3' }, { name: '2P', color: '#c0342e' }];
+function showVsMenu() {
+  Net.close(); kind = 'main'; mode = 'versus'; save = null; match = null; paused = false; bgName = 'noon'; $('hud').hidden = true; showPad();
+  screen(`<div class="bar"><h2>2人で対戦</h2><button class="btn small" data-act="title">もどる</button></div>
+    <div class="ways"><button class="btn" data-act="vsLocal"><b>1台で対戦</b><span>1台を2人で左右から持って遊ぶ</span></button><button class="btn" data-act="netMenu"><b>2台で対戦</b><span>4けたのコードでつなぐ<br>（同じWi-Fiがおすすめ）</span></button></div>`);
+}
+// ---- 2台での対戦 ----
+// コードを作った側（左のコート）が試合を計算し、相手側は操作を送って画面を受け取る
+const mySide = () => (Net.role === 'guest' ? 1 : 0), isNet = () => kind === 'net';
+let seq = 0, seen = 0, remote = null, sentHeld = '', sentAt = 0, typed = '';
+function showNetMenu() {
+  Net.close(); kind = 'net'; mode = 'versus'; match = null; paused = false; showPad();
+  screen(`<div class="bar"><h2>2台で対戦</h2><button class="btn small" data-act="versus">もどる</button></div>
+    <div class="ways"><button class="btn" data-act="netHost"><b>コードを作る</b><span>4けたのコードが出ます。<br>相手に教えてください</span></button><button class="btn" data-act="netJoin"><b>コードを入れる</b><span>相手の画面に出ている<br>4けたを入れます</span></button></div>
+    <p class="cup center">2台ともインターネットにつないでください</p>`);
+}
+const netPanel = html => { if (mode === 'versus') screen(`<div class="panel">${html}<div class="row"><button class="btn" data-act="netMenu">やめる</button></div></div>`, 'dim'); };
+function netError(e) {
+  Net.close(); const m = e && e.message;
+  netPanel(`<h3>つながりませんでした</h3><p>${m === 'nocode' ? 'そのコードの相手が見つかりません。数字と、相手がコードの画面を開いたままかを確かめてください。' : m === 'nopath' ? '相手は見つかりましたが、直接つなげませんでした。2台を同じWi-Fiにつないで、もう一度ためしてください。' : 'インターネットにつながっているか確かめて、もう一度ためしてください。'}</p>`);
+}
+function drawKeypad() {
+  screen(`<div class="panel"><h3>相手のコードを入れる</h3><div class="code">${typed.padEnd(4, '−')}</div><div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button class="btn" data-act="netKey" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-act="netKey" data-v="x" aria-label="1文字消す">⌫</button><button class="btn" data-act="netMenu" style="font-size:.95em">やめる</button></div></div>`, 'dim');
+}
+function showLobby() {
+  mode = 'versus'; paused = false; result = null; bgName = 'noon'; $('hud').hidden = true; showPad(); const m = mySide();
+  screen(`<div class="bar"><h2>2台で対戦</h2>${m ? `<span class="cup">${vs.to}点先取・ルール：${vs.rule ? RULES[vs.rule].name : 'ふつう'}</span>` : `<button class="btn small" data-act="vsTo">${vs.to}点先取</button><button class="btn small" data-act="vsRule">ルール：${vs.rule ? RULES[vs.rule].name : 'ふつう'}</button>`}<button class="btn small" data-act="netMenu">対戦をやめる</button></div>
+    <div class="vsset">${vs.teams.map((t, i) => `<div class="panel" style="--c:${VS_SIDE[i].color}"><h3>${i === m ? 'あなた' : 'あいて'}（${i ? '右' : '左'}のコート）</h3><div class="two">${t.map((id, j) => `<button class="btn" ${i === m ? `data-act="vsPick" data-v="${i}${j}"` : 'disabled style="opacity:1"'}>${portrait(id, `data-uni="${VS_SIDE[i].color}" ${i ? 'data-flip="1"' : ''}`)}<b>${CHARS[id].name}</b><small>${j ? '相方（自動）' : i === m ? '自分で操作' : '相手が操作'}</small></button>`).join('')}</div></div>`).join('')}</div>
+    <div class="foot"><span class="cup">自分のキャラを押すと変わります</span>${m ? '<button class="btn main" disabled>相手の開始を待っています</button>' : '<button class="btn main" data-act="netStart">試合開始</button>'}</div>`);
+}
+const redrawVs = () => (isNet() ? showLobby() : showVersus());
+const sendLobby = () => Net.send(mySide() ? { t: 'lobby', team: vs.teams[1] } : { t: 'lobby', team: vs.teams[0], to: vs.to, rule: vs.rule });
+const okTeam = t => Array.isArray(t) && t.length === 2 && t.every(id => Object.hasOwn(CHARS, id));
+const okRule = r => (Object.hasOwn(RULES, r) ? r : '');
+Net.onopen = () => { Sound.fx('gauge'); if (!mySide()) sendLobby(); else sendLobby(); showLobby(); };
+Net.patient = () => paused || mode !== 'match';
+Net.onlost = why => {
+  if (!isNet()) return; clearInput(); mode = 'versus'; match = null; paused = false; padEdit = false; $('hud').hidden = true; showPad();
+  netPanel(`<h3>${why === '退出' ? '相手が対戦をやめました' : '接続が切れました'}</h3><p>${why === '退出' ? 'もう一度遊ぶときは、新しいコードを作ってください。' : '2台の電波を確かめて、新しいコードでつなぎ直してください。'}</p>`);
+};
+Net.onmsg = d => {
+  if (!isNet()) return;
+  const m = mySide();
+  if (d.t === 'lobby' && okTeam(d.team)) { vs.teams[1 - m] = d.team; if (m) { vs.to = d.to === 15 ? 15 : 7; vs.rule = okRule(d.rule); } if (mode === 'versus') showLobby(); }
+  else if (d.t === 'start' && m && okTeam(d.a) && okTeam(d.b)) { vs.teams = [d.a, d.b]; vs.to = d.to === 15 ? 15 : 7; vs.rule = okRule(d.rule); padEdit = false; startMatch(0, 'net', Object.hasOwn(THEMES, d.bg) ? d.bg : 'noon'); }
+  else if (d.t === 'pause' && mode === 'match' && !result && !!d.on !== paused) setPause(!!d.on);
+  else if (d.t === 'i' && !m && remote) { remote.left = !!d.h[0]; remote.right = !!d.h[1]; for (const k of d.p || []) if (['jump', 'hit', 'sub', 'special'].includes(k)) remote.press[k] = true; }
+  else if (d.t === 's' && m && mode === 'match' && d.n > seen) { seen = d.n; applySnap(d); }
+  else if (d.t === 'e' && m && mode === 'match' && match) for (const e of d.e) { if (e.p != null) e.p = match.players[e.p]; if (e.t === 'special' && !e.p) continue; onEvent(e); }
+};
+function netStart() {
+  const ks = Object.keys(THEMES), bg = ks[Math.floor(Math.random() * ks.length)];
+  Net.send({ t: 'start', a: vs.teams[0], b: vs.teams[1], to: vs.to, rule: vs.rule, bg }); startMatch(0, 'net', bg);
+}
+const r1 = v => Math.round(v * 10) / 10;
+function sendSnap() {
+  const m = match, b = m.ball, id = p => (p ? m.players.indexOf(p) : -1);
+  Net.send({ t: 's', n: ++seq, b: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.g), b.kind, b.special, r1(b.t), b.dropped ? 1 : 0], p: m.players.map(p => [r1(p.x), r1(p.y), r1(p.vx), r1(p.vy), p.pose, Math.round(p.poseT * 100) / 100, p.diveDir, p.ground ? 1 : 0]),
+    s: m.state, st: Math.round(m.stateT * 1000) / 1000, sv: id(m.server), sc: m.score, g: m.gauge.map(Math.round), f: m.landing ? r1(m.floorX) : null, k: id(m.taker), r: m.rule, w: r1(m.wind) }, true);
+}
+function applySnap(d) {
+  const m = match, b = m.ball; if ((d.r || null) !== m.rule) m.setRule(okRule(d.r) || null); WIND = d.w;
+  [b.x, b.y, b.vx, b.vy, b.g, b.kind, b.special, b.t, b.dropped] = d.b; if (!Object.hasOwn(CHARS, b.special)) b.special = null;
+  m.players.forEach((p, i) => { [p.x, p.y, p.vx, p.vy, p.pose, p.poseT, p.diveDir, p.ground] = d.p[i]; });
+  m.state = d.s; m.stateT = d.st; m.server = m.players[d.sv]; m.score = d.sc; m.gauge = d.g; m.landing = d.f == null ? null : { x: d.f }; m.floorX = d.f; m.taker = m.players[d.k] || null;
+}
+function netFrame(dt) { // 相手側（コードを入れた側）の1コマ
+  const h = `${+!!held.left}${+!!held.right}`, p = Object.keys(pressed).filter(k => pressed[k]), now = performance.now();
+  if (h !== sentHeld || p.length || now - sentAt > 200) { Net.send({ t: 'i', h: [+h[0], +h[1]], p }); sentHeld = h; sentAt = now; for (const k in pressed) pressed[k] = false; }
+  // 次の知らせが来るまでは、今の速さのまま動かしておく
+  const m = match, b = m.ball, q = dt * m.speed; m.stateT += q;
+  if (m.state === 'rally') m.moveBall(b, q);
+  for (const o of m.players) { o.x += o.vx * q; o.poseT -= q; if (!o.ground) { o.vy += PGRAV * q; o.y = Math.min(GROUND, o.y + o.vy * q); } }
+}
 function showVersus() {
-  mode = 'versus'; save = null; match = null; bgName = 'noon'; $('hud').hidden = true; showPad();
-  screen(`<div class="bar"><h2>2人で対戦</h2><button class="btn small" data-act="vsTo">${vs.to}点先取</button><button class="btn small" data-act="vsRule">ルール：${vs.rule ? RULES[vs.rule].name : 'ふつう'}</button><button class="btn small" data-act="title">もどる</button></div>
+  kind = 'vs'; mode = 'versus'; save = null; match = null; bgName = 'noon'; $('hud').hidden = true; showPad();
+  screen(`<div class="bar"><h2>2人で対戦</h2><button class="btn small" data-act="vsTo">${vs.to}点先取</button><button class="btn small" data-act="vsRule">ルール：${vs.rule ? RULES[vs.rule].name : 'ふつう'}</button><button class="btn small" data-act="versus">もどる</button></div>
     <div class="vsset">${vs.teams.map((t, i) => `<div class="panel" style="--c:${VS_SIDE[i].color}"><h3>${VS_SIDE[i].name}（${i ? '右' : '左'}のコート）</h3><div class="two">${t.map((id, j) => `<button class="btn" data-act="vsPick" data-v="${i}${j}">${portrait(id, `data-uni="${VS_SIDE[i].color}" ${i ? 'data-flip="1"' : ''}`)}<b>${CHARS[id].name}</b><small>${j ? '相方（自動）' : '自分で操作'}</small></button>`).join('')}</div></div>`).join('')}</div>
     <div class="foot"><span class="cup">${touchMode ? 'キャラを押すと変わります。画面の左半分が1P、右半分が2P' : '1P：A D W ＋ F G H　　2P：← → ↑ ＋ J K L'}</span><button class="btn main" data-act="vsStart">試合開始</button></div>`);
 }
 let chosen = 0, home = 'main';
 const goHome = sel => (home === 'ura' ? showUra(sel) : showLadder(sel));
+// トーナメント表：左はしが自分のチーム。勝つたびに赤い線がのびていく
+function bracket(from, to, title, prize) {
+  const list = STAGES.slice(from, to), n = list.length, won = clamp(save.stage - from, 0, n), here = save.stage >= from, H = 100, step = 88 / n;
+  const x = j => (j + 0.5) * 100 / (n + 1), y = i => H - i * step; let c = x(0), base = '', red = '';
+  list.forEach((_, k) => { const i = k + 1, m = (c + x(i)) / 2, mine = `M${c} ${y(k)}V${y(i)}H${m}`; base += `M${x(i)} ${H}V${y(i)}H${m}`; if (k < won) red += mine; else base += mine; c = m; });
+  const top = `M${c} ${y(n)}V0`; if (won === n) red += top; else base += top;
+  const len = s => (s.length > 6 ? 'tiny' : s.length > 5 ? 'mid' : '');
+  return `<div class="panel bk" style="flex:${n + 1}"><div class="bkt"><b>${title}</b><span class="${won === n ? 'win' : ''}" style="left:${c}%">${won === n ? prize : '優勝'}</span></div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${base}"/><path class="r" d="${red}"/></svg>
+    <div class="bkn"><div class="me ${here ? '' : 'wait'}"><i class="${len(save.name)}">${esc(save.name)}</i><small>${here ? '自分' : 'まだ'}</small></div>${list.map((s, k) => { const i = from + k, open = i < save.stage || (i === save.stage && (s.round !== '決勝' || save.seen > i));
+      return `<button class="${i < save.stage ? 'beat' : i === save.stage ? 'now' : ''} ${i === chosen ? 'pick' : ''}" data-act="node" data-v="${i}" ${i > save.stage ? 'disabled' : ''} aria-label="${s.round} ${open ? s.team : 'まだ分からない相手'}"><i class="${open ? len(s.team) : ''}">${open ? s.team : '？'}</i><small>${s.round}</small></button>`; }).join('')}</div></div>`;
+}
 function showLadder(sel) {
   mode = 'ladder'; home = 'main'; match = null; $('hud').hidden = true; showPad();
   setEdition(save.ed); const E = edOf(save), cur = Math.min(save.stage, LAST - 1); chosen = sel == null ? cur : sel;
   const S = STAGES[chosen]; bgName = S.bg;
-  const node = (s, i) => `<button class="${i < save.stage ? 'done' : i === save.stage ? 'now' : ''} ${i === chosen ? 'pick' : ''}" data-act="node" data-v="${i}" ${i > save.stage ? 'disabled' : ''}>${s.round}<small>${i < save.stage ? '勝利' : i === save.stage ? 'つぎの試合' : '？？？'}</small></button>`;
+const secret = S.round === '決勝' && chosen >= save.stage && save.seen <= chosen;
   screen(`<div class="bar"><h2>${esc(save.name)}</h2><button class="btn small go" data-act="switchEd">${EDITIONS[otherEd(save.ed)].name}へ</button><button class="btn small" data-act="train">特訓${save.pts ? `（あと${save.pts}回）` : ''}</button><button class="btn small" data-act="team">名前・チーム変更</button><button class="btn small" data-act="title">タイトルへ</button></div>
-    <div class="cup">${E.cup}</div><div class="ladder">${STAGES.slice(0, REGIONAL_COUNT).map((s, i) => node(s, i)).join('')}</div>
-    <div class="cup">全国大会</div><div class="ladder">${STAGES.slice(REGIONAL_COUNT).map((s, i) => node(s, i + REGIONAL_COUNT)).join('')}</div>
-    <div class="vs"><div class="panel">${portrait(save.team.join(), `data-uni="${E.color}"`)}<b>${save.team.map(c => CHARS[c].name).join('・')}</b></div><strong>VS</strong>
-    <div class="panel">${portrait(S.members.join(), `data-flip="1" data-tint="${S.tint}"`)}<b>${S.team}（${S.to}点先取）</b></div></div>
+    <div class="bks">${bracket(0, REGIONAL_COUNT, E.cup, '県優勝！')}${bracket(REGIONAL_COUNT, LAST, '全国大会', '日本一！')}</div>
+    <div class="vs mini"><div class="panel">${portrait(save.team.join(), `data-uni="${E.color}"`)}<b>${save.team.map(c => CHARS[c].name).join('・')}</b></div><strong>VS</strong>
+    <div class="panel">${portrait(S.members.join(), `data-flip="1" data-tint="${S.tint}" ${secret ? 'data-dark="1"' : ''}`)}<b>${secret ? `決勝　？？？（${S.to}点先取）始まるまで秘密！` : `${S.round}　${S.team}（${S.to}点先取）`}</b></div></div>
     <div class="foot"><span class="cup">${cleared(save) ? '全国制覇！ 好きな相手と戦えます' : ''}</span>${cleared(save) ? '<button class="btn ura" data-act="ura">裏大会へ</button>' : ''}<button class="btn main" data-act="start">試合開始</button></div>`);
 }
 function showUra(sel) {
@@ -1512,11 +1748,24 @@ const ACT = {
   switchOk() { switchEdition(); showLadder(); },
   askDel(v) { const s = memory[+v]; screen(`<div class="panel"><h3>「${esc(s.name)}」を消しますか？</h3><p>消したデータは元にもどせません。</p><div class="row"><button class="btn" data-act="title">やめる</button><button class="btn main" data-act="del" data-v="${v}">消す</button></div></div>`, 'dim'); },
   del(v) { save = null; memory[+v] = null; persist(); showTitle(); },
-  title() { showTitle(); },
-  versus() { showVersus(); },
-  vsTo() { vs.to = vs.to === 7 ? 15 : 7; showVersus(); },
-  vsRule() { const ks = ['', ...Object.keys(RULES)]; vs.rule = ks[(ks.indexOf(vs.rule) + 1) % ks.length]; showVersus(); },
-  vsPick(v) { const t = vs.teams[+v[0]], R = vsRoster(); t[+v[1]] = R[(R.indexOf(t[+v[1]]) + 1) % R.length]; showVersus(); },
+  title() { Net.close(); kind = 'main'; showTitle(); },
+  versus() { showVsMenu(); },
+  vsLocal() { showVersus(); },
+  netMenu() { showNetMenu(); },
+  netHost() {
+    if (!window.RTCPeerConnection || !(window.crypto && crypto.subtle)) { netError(); return; }
+    netPanel('<h3>コードを作っています…</h3>');
+    Net.host(code => netPanel(`<h3>あなたのコード</h3><div class="code">${code}</div><p>相手のiPhoneで「2人で対戦」→「2台で対戦」→「コードを入れる」を選び、この4けたを入れてください。</p><p>つながるまで、この画面のまま待っていてください。</p>`)).catch(netError);
+  },
+  netJoin() { if (!window.RTCPeerConnection || !(window.crypto && crypto.subtle)) { netError(); return; } typed = ''; drawKeypad(); },
+  netKey(v) {
+    typed = v === 'x' ? typed.slice(0, -1) : (typed + v).slice(0, 4); drawKeypad(); if (typed.length < 4) return;
+    netPanel(`<h3>つないでいます…</h3><div class="code">${typed}</div>`); Net.join(typed).catch(e => { if (isNet() && mode === 'versus' && !Net.open) netError(e); });
+  },
+  netStart() { netStart(); },
+  vsTo() { vs.to = vs.to === 7 ? 15 : 7; if (isNet()) sendLobby(); redrawVs(); },
+  vsRule() { const ks = ['', ...Object.keys(RULES)]; vs.rule = ks[(ks.indexOf(vs.rule) + 1) % ks.length]; if (isNet()) sendLobby(); redrawVs(); },
+  vsPick(v) { const t = vs.teams[+v[0]], R = vsRoster(); t[+v[1]] = R[(R.indexOf(t[+v[1]]) + 1) % R.length]; if (isNet()) sendLobby(); redrawVs(); },
   vsStart() { startMatch(0, 'vs'); },
   help() { screen(`<div class="panel"><h3>あそびかた</h3>${helpHTML()}<button class="btn main" data-act="title">もどる</button></div>`, 'dim'); },
   sound() { Sound.setOn(!Sound.on); if (paused) drawPause(); else showTitle(); },
@@ -1541,35 +1790,40 @@ const ACT = {
   train() { showTrain(); },
   boost(k) { if (save.pts > 0 && save.boosts[k] < boostMax(save)) { save.pts--; save.boosts[k]++; persist(); } showTrain(); },
   start() { startMatch(chosen); },
-  retry() { startMatch(kind === 'endless' ? 0 : stageNo, kind); },
+  retry() { if (isNet()) { if (!mySide()) netStart(); return; } startMatch(kind === 'endless' ? 0 : stageNo, kind); },
   resume() { togglePause(); },
   pad() { drawPadEdit(); },
   padSize(v) { padSet.size = +v; savePad(); drawPadEdit(); },
   padReset() { padSet = { size: 1, pos: {} }; savePad(); drawPadEdit(); },
   padDone() { padEdit = false; savePad(); showPad(); if (paused) drawPause(); else showTitle(); },
-  quit() { paused = false; if (kind === 'vs') { showVersus(); return; } goHome(kind === 'endless' ? undefined : stageNo); },
-  next() { paused = false; if (kind === 'vs') showVersus(); else goHome(); },
+  quit() { paused = false; if (kind === 'vs') { showVersus(); return; } if (isNet()) { showNetMenu(); return; } goHome(kind === 'endless' ? undefined : stageNo); },
+  next() { paused = false; if (kind === 'vs') showVersus(); else if (isNet()) showLobby(); else goHome(); },
 };
 
 // ---- 試合 ----
 let parts = [], says = [], trail = [], shake = 0, netShake = 0, stop = 0, bannerT = 0, rot = 0, result = null;
 function banner(text, t = 1.2) { const b = $('banner'); b.textContent = text; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); bannerT = t; }
-let kind = 'main', cur = null, me = null; // kind: main（表）/ ura（裏大会）/ endless（無限勝ち抜き）/ vs（2人対戦）、me: 左チーム
-function startMatch(i, type = 'main') {
+let kind = 'main', cur = null, me = null; // kind: main（表）/ ura（裏大会）/ endless（無限勝ち抜き）/ vs（1台で対戦）/ net（2台で対戦）、me: 左チーム
+function startMatch(i, type = 'main', bg = '') {
   kind = type; stageNo = i;
-  me = type === 'vs' ? { ...VS_SIDE[0], team: vs.teams[0] } : { name: save.name, color: edOf(save).color, team: save.team };
+  const two = type === 'vs' || type === 'net', nm = q => (type === 'vs' ? VS_SIDE[q].name : q === mySide() ? 'あなた' : 'あいて');
+  me = two ? { ...VS_SIDE[0], name: nm(0), team: vs.teams[0] } : { name: save.name, color: edOf(save).color, team: save.team };
   const any = a => a[Math.floor(Math.random() * a.length)];
-  const s = cur = type === 'vs' ? { team: '2P', round: '2人対戦', members: vs.teams[1], tint: 2, bg: any(Object.keys(THEMES)), to: vs.to, rule: vs.rule || null } : type === 'ura' ? URA[i] : type === 'endless' ? endlessStage(i) : STAGES[i]; bgName = s.bg;
-  const ai = type === 'vs' ? PARTNER_AI : type === 'ura' ? aiForUra(i) : type === 'endless' ? aiForEndless(i) : aiForStage(i);
-  match = new Match({ mine: me.team, boosts: save && save.boosts, theirs: s.members, ai, to: s.to, rule: s.rule, versus: type === 'vs' });
+  const s = cur = two ? { team: nm(1), round: '2人対戦', members: vs.teams[1], tint: 2, bg: bg || any(Object.keys(THEMES)), to: vs.to, rule: vs.rule || null } : type === 'ura' ? URA[i] : type === 'endless' ? endlessStage(i) : STAGES[i]; bgName = s.bg;
+  const ai = two ? PARTNER_AI : type === 'ura' ? aiForUra(i) : type === 'endless' ? aiForEndless(i) : aiForStage(i);
+  if (type === 'main' && save.seen <= i) { save.seen = i + 1; persist(); }
+  match = new Match({ mine: me.team, boosts: save && save.boosts, theirs: s.members, ai, to: s.to, rule: s.rule, versus: two });
+  seq = seen = 0; sentHeld = ''; remote = { press: {} };
   mode = 'match'; paused = false; result = null; parts = []; says = []; trail = []; ui.innerHTML = ''; clearInput();
   $('hud').hidden = false; $('nameL').textContent = me.name; $('nameR').textContent = s.team; $('cond').textContent = s.to + '点先取';
   banner(type === 'main' ? `${s.cup} ${s.round}` : s.rule ? `${RULES[s.rule].name}！` : s.round, 1.6); Sound.fx('whistle'); showPad();
 }
 function togglePause() {
   if (mode !== 'match' || result) return;
-  padEdit = false; paused = !paused; clearInput(); if (paused) drawPause(); else ui.innerHTML = ''; showPad();
+  if (isNet()) Net.send({ t: 'pause', on: !paused });
+  setPause(!paused);
 }
+function setPause(on) { padEdit = false; paused = on; clearInput(); if (paused) drawPause(); else ui.innerHTML = ''; showPad(); }
 function drawPadEdit() {
   padEdit = true; clearInput(); applyPad(); showPad();
   screen(`<div class="panel pads"><h3>ボタン配置</h3><p>ボタンを指で動かして、<br>好きな場所に置いてください</p>
@@ -1577,9 +1831,14 @@ function drawPadEdit() {
     <div class="row"><button class="btn small" data-act="padReset">最初にもどす</button><button class="btn small main" data-act="padDone">できた</button></div></div>`, 'dim');
 }
 function drawPause() {
-  screen(`<div class="panel"><h3>ポーズ</h3>${helpHTML()}<div class="row"><button class="btn" data-act="quit">${kind === 'endless' ? '中断する（連勝は残る）' : '試合をやめる'}</button>${touchMode && kind !== 'vs' ? '<button class="btn" data-act="pad">ボタン配置</button>' : ''}<button class="btn" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button><button class="btn main" data-act="resume">つづける</button></div></div>`, 'dim');
+  screen(`<div class="panel"><h3>ポーズ</h3>${helpHTML()}<div class="row"><button class="btn" data-act="quit">${kind === 'endless' ? '中断する（連勝は残る）' : isNet() ? '対戦をやめる' : '試合をやめる'}</button>${touchMode && kind !== 'vs' ? '<button class="btn" data-act="pad">ボタン配置</button>' : ''}<button class="btn" data-act="sound">音：${Sound.on ? 'あり' : 'なし'}</button><button class="btn main" data-act="resume">つづける</button></div></div>`, 'dim');
 }
 function finish(winner) {
+  if (isNet()) {
+    const won = winner === mySide(); result = { won };
+    showResult(won, won ? 'あなたの勝ち！' : '負けてしまった…', [], '<button class="btn" data-act="next">キャラをえらぶ</button>' + (mySide() ? '<button class="btn main" disabled>もう一度は、相手が押します</button>' : '<button class="btn main" data-act="retry">もう一度</button>'), { team: vs.teams[mySide()], color: VS_SIDE[mySide()].color });
+    return;
+  }
   if (kind === 'vs') {
     result = { won: true };
     showResult(true, `${VS_SIDE[winner].name}の勝ち！`, [], '<button class="btn" data-act="next">キャラをえらぶ</button><button class="btn main" data-act="retry">もう一度</button>', winner ? { team: cur.members, color: VS_SIDE[1].color } : me);
@@ -1648,11 +1907,11 @@ function onEvent(e) {
     case 'jump': Sound.fx('jump'); break;
     case 'land': sand(e.x, 5); break;
     case 'dive': sand(e.x, 9); Sound.fx('sand'); break;
-    case 'gauge': if (e.team === 0 || kind === 'vs') { Sound.fx('gauge'); says.push({ p: match.players[e.team * 2], text: '必殺OK！', l: 1.2 }); } break;
+    case 'gauge': if (e.team === (isNet() ? mySide() : 0) || kind === 'vs') { Sound.fx('gauge'); says.push({ p: match.players[e.team * 2], text: '必殺OK！', l: 1.2 }); } break;
     case 'point': {
       sand(e.x, 16); Sound.fx('sand'); Sound.fx('whistle');
       const mp = Math.max(...match.score) >= match.to - 1 && match.score[0] !== match.score[1] && !e.match;
-      banner(e.match ? '試合終了' : e.out ? 'アウト！' : e.ace ? 'サービスエース！' : kind === 'vs' ? VS_SIDE[e.team].name + 'のポイント！' : e.team === 0 ? 'ナイス！' : '相手のポイント', 1);
+      banner(e.match ? '試合終了' : e.out ? 'アウト！' : e.ace ? 'サービスエース！' : kind === 'vs' ? VS_SIDE[e.team].name + 'のポイント！' : e.team === (isNet() ? mySide() : 0) ? 'ナイス！' : '相手のポイント', 1);
       if (mp) setTimeout(() => mode === 'match' && !result && banner('マッチポイント'), 1050); break;
     }
     case 'rule': if (match.score[0] + match.score[1]) setTimeout(() => mode === 'match' && !result && banner(RULES[e.rule].name + '！', 1.2), 50); break;
@@ -1676,7 +1935,7 @@ function drawDark(c, b) {
   const d = darkCv.getContext('2d'); d.setTransform(0.5, 0, 0, 0.5, 0, 0);
   d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, 540); d.fillStyle = 'rgba(6,8,30,.93)'; d.fillRect(0, 0, W, 540);
   d.globalCompositeOperation = 'destination-out';
-  for (const [x, y, r] of [[b.x, b.y, 105], ...match.players.slice(0, kind === 'vs' ? 4 : 2).map(p => [p.x, p.y - 50, 120])]) {
+  for (const [x, y, r] of [[b.x, b.y, 105], ...match.players.slice(isNet() ? mySide() * 2 : 0, kind === 'vs' ? 4 : isNet() ? mySide() * 2 + 2 : 2).map(p => [p.x, p.y - 50, 120])]) {
     const g = d.createRadialGradient(x, y, r * 0.35, x, y, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); d.fillStyle = g; d.fillRect(x - r, y - r, r * 2, r * 2);
   }
   c.drawImage(darkCv, 0, 0, W, 540);
@@ -1703,7 +1962,7 @@ function drawMatch(dt) {
   c.textAlign = 'center'; c.lineJoin = 'round';
   const label = (t, x, y, col, size = 15) => { c.font = `800 ${size}px "Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif`; c.lineWidth = 5; c.strokeStyle = INK; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
   for (const p of match.players) if (p.human) {
-    const tk = match.taker === p && match.state === 'rally', you = kind === 'vs' ? VS_SIDE[p.team].name : 'あなた';
+    const mine = !isNet() || p.team === mySide(), tk = mine && match.taker === p && match.state === 'rally', you = kind === 'vs' ? VS_SIDE[p.team].name : mine ? 'あなた' : 'あいて';
     label(tk ? '▼ まかせた！' : '▼ ' + you, p.x, p.y - 134 + Math.sin(clock * 6) * 2, tk ? '#ffd23f' : '#fff', tk ? 18 : 14);
   }
   // ボール
@@ -1732,7 +1991,7 @@ function drawMatch(dt) {
     c.fillStyle = '#ffffff33'; c.fillRect(x, y, 20, h); c.fillStyle = '#ff5d73'; c.fillRect(x, y, 20, h * 0.1);
     c.fillStyle = '#ffd23f'; c.fillRect(x, y + h * 0.13, 20, h * 0.15);
     c.fillStyle = '#fff'; c.fillRect(x - 8, y + h * (1 - m) - 3, 36, 6);
-    label(touchMode ? '「打つ」でサーブ' : (kind === 'vs' ? 'FJ'[match.server.team] : 'Z') + 'でサーブ', right ? W - 150 : 150, 206, '#fff', 18);
+    label(isNet() && match.server.team !== mySide() ? 'あいてのサーブ' : touchMode ? '「打つ」でサーブ' : (kind === 'vs' ? 'FJ'[match.server.team] : 'Z') + 'でサーブ', right ? W - 150 : 150, 206, '#fff', 18);
   }
 }
 let last = 0, acc = 0;
@@ -1741,27 +2000,31 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
   if (!paused) clock += dt;
   if (mode === 'match' && match && !paused) {
-    if (stop > 0) stop -= dt;
+    if (isNet() && mySide()) { stop = 0; netFrame(dt); rot += match.ball.vx * dt * 0.02; }
+    else if (stop > 0) stop -= dt;
     else {
       acc += dt * match.speed; const n = Math.min(8, Math.floor(acc * 120)); acc -= n / 120;
       for (let i = 0; i < n; i++) {
-        const inp = kind === 'vs' ? vsHeld.map((h, q) => ({ ...vsPressed[q], left: h.left, right: h.right })) : { left: held.left, right: held.right, down: held.down, jump: pressed.jump, hit: pressed.hit, sub: pressed.sub, special: pressed.special };
-        for (const o of [pressed, ...vsPressed]) for (const k in o) o[k] = false;
+        const solo = { left: held.left, right: held.right, down: held.down, jump: pressed.jump, hit: pressed.hit, sub: pressed.sub, special: pressed.special };
+        const inp = isNet() ? [solo, { ...remote.press, left: remote.left, right: remote.right }] : kind === 'vs' ? vsHeld.map((h, q) => ({ ...vsPressed[q], left: h.left, right: h.right })) : solo;
+        for (const o of [pressed, remote.press, ...vsPressed]) for (const k in o) o[k] = false;
         match.step(1 / 120, inp);
       }
-      for (const e of match.events.splice(0)) onEvent(e);
+      const evs = match.events.splice(0);
+      if (isNet()) { sendSnap(); const out = evs.filter(e => !['serve', 'land'].includes(e.t)); if (out.length) Net.send({ t: 'e', e: out.map(e => ({ ...e, p: e.p ? match.players.indexOf(e.p) : undefined })) }); }
+      for (const e of evs) onEvent(e);
       rot += match.ball.vx * dt * 0.02;
     }
     $('ptL').textContent = match.score[0]; $('ptR').textContent = match.score[1];
     for (const [i, id] of ['gaugeL', 'gaugeR'].entries()) { $(id).style.width = match.gauge[i] + '%'; $(id).parentNode.classList.toggle('full', match.gauge[i] >= 100); }
-    document.querySelector('#pad .sp').classList.toggle('ready', match.gauge[0] >= 100);
+    document.querySelector('#pad .sp').classList.toggle('ready', match.gauge[isNet() ? mySide() : 0] >= 100);
     if (kind === 'vs') document.querySelectorAll('#vspad [data-k=special]').forEach((b, i) => b.classList.toggle('ready', match.gauge[i] >= 100));
     shake = Math.max(0, shake - dt); netShake = Math.max(0, netShake - dt);
   }
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
   ctx.setTransform(res, 0, 0, res, 0, 0);
   if (shake > 0 && !calm && mode === 'match') ctx.translate(rand(-1, 1) * shake * 18, rand(-1, 1) * shake * 18);
-  ctx.drawImage(background(bgName, res, save ? save.ed : kind === 'vs' && mode !== 'title' ? 'shiga' : 'miyagi'), 0, 0, W, 540);
+  ctx.drawImage(background(bgName, res, save ? save.ed : (kind === 'vs' || isNet()) && mode !== 'title' ? 'shiga' : 'miyagi'), 0, 0, W, 540);
   if (mode === 'match' && match) drawMatch(dt);
   else if (mode === 'title') {
     const t = clock % 3 / 3; PLAYABLE.forEach((id, i) => drawChar(ctx, id, 150 + i * 165, 322, { t: clock + i * 0.6, pose: Math.floor(clock / 3) % 5 === i ? 'win' : 'idle', scale: 1.25 }));
